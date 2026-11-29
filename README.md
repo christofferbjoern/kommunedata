@@ -48,6 +48,8 @@ Mappen `site/` er en statisk hjemmeside uden byggetrin: `index.html`, `style.css
 
 Workflowet bygger `data.json` igen efter hver DST-opdatering.
 
+`data.json` har tal for de 98 kommuner, hele landet (`000`) og de fem regioner (`081`-`085`). Regionstal tages fra DST, hvor tabellen har dem. Ellers lægges kommunerne sammen (antal) eller vægtes sammen (andele); metoden står i feltet `region` for hvert mål. Under `opdelinger` ligger figurerne, der kan vises som stablede søjler (befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og driftsudgifter).
+
 Prøv siden lokalt med `python -m http.server -d site` og åbn http://localhost:8000.
 
 **Netlify:** Opret et nyt site fra dette repo. `netlify.toml` sætter publiceringsmappen til `site`, så der skal ikke angives byggekommando.

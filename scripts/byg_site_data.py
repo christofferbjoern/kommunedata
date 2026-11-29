@@ -2,7 +2,9 @@
 
 Læser DST-tabellerne i data/dst/, de uploadede regneark i data/ og
 budgetanalyserne i data/budgetaftaler/2027/. Alle tal gemmes pr. kommune
-(3-cifret kommunekode) og år, med "000" som hele landet.
+(3-cifret kommunekode) og år, med "000" som hele landet og 081-085 som de
+fem regioner. Regionstal tages fra DST, hvor tabellen har dem; ellers lægges
+kommunerne sammen (antal) eller vægtes sammen (andele). Metoden gemmes pr. mål.
 
 Brug: python scripts/byg_site_data.py
 """
@@ -88,7 +90,68 @@ for v in omr:
     elif v["id"] not in ("000", "411") and not v["text"].startswith("Landsdel"):  # 411 = Christiansø
         kommuner.append({"kode": v["id"], "navn": v["text"], "region": region})
 KODER = [k["kode"] for k in kommuner]
-ALLE = set(KODER) | {"000"}
+regioner = [{"kode": v["id"], "navn": v["text"], "kommuner": []} for v in omr if v["text"].startswith("Region")]
+_reg = {r["navn"]: r for r in regioner}
+for k in kommuner:
+    k["regkode"] = _reg[k["region"]]["kode"]
+    _reg[k["region"]]["kommuner"].append(k["kode"])
+REGKODER = [r["kode"] for r in regioner]
+REG_AF = {k["kode"]: k["regkode"] for k in kommuner}
+ALLE = set(KODER) | {"000"} | set(REGKODER)
+REGION_METODE = {}  # mål -> "sum" / "vaegt" (regionstal beregnet ud fra kommunerne); ellers fra DST
+
+
+def _plus(a, b):
+    if isinstance(b, dict):
+        r = dict(a or {})
+        for kk, y in b.items():
+            r[kk] = r.get(kk, 0) + (y or 0)
+        return r
+    if isinstance(b, list):
+        return list(b) if a is None else [x + (y or 0) for x, y in zip(a, b)]
+    return b if a is None else a + b
+
+
+def grupper_af_kommuner(land=True):
+    g = [(r, [k for k in KODER if REG_AF[k] == r]) for r in REGKODER]
+    return g + [("000", KODER)] if land else g
+
+
+def aggreger(d, land=True):
+    """Læg kommunernes tal sammen til regioner (og hele landet) for de år, hvor tabellen ikke selv har dem.
+    d[kode][år] er et tal, en liste eller en dict med tal. Et år tages kun med, hvis mindst
+    90 pct. af kommunerne i området har tal (rækker med 0 er udeladt ved hentningen)."""
+    for r, ks in grupper_af_kommuner(land):
+        har = d.get(r) or {}
+        acc, n = {}, defaultdict(int)
+        for k in ks:
+            for aar, x in (d.get(k) or {}).items():
+                if x is not None and not har.get(aar):
+                    acc[aar] = _plus(acc.get(aar), x)
+                    n[aar] += 1
+        res = {a: x for a, x in acc.items() if n[a] >= 0.9 * len(ks)}
+        if res and har:
+            d[r].update(res)
+        elif res:
+            d[r] = res
+    return d
+
+
+def vaegt_regioner(key, vaegt):
+    """Regionstal som et vægtet gennemsnit af kommunerne, hvor tabellen ikke har regionstal."""
+    if key not in maal:
+        return
+    v = maal[key]["_v"]
+    for r, ks in grupper_af_kommuner(land=False):
+        if v.get(r):
+            continue
+        aarset = {a for k in ks for a in v.get(k, {})}
+        for aar in aarset:
+            par = [(v[k][aar], vaegt(k, aar)) for k in ks if v.get(k, {}).get(aar) is not None]
+            par = [(x, w) for x, w in par if w]
+            if len(par) >= 0.9 * len(ks):
+                v[r][aar] = sum(x * w for x, w in par) / sum(w for _, w in par)
+    REGION_METODE[key] = "vaegt"
 
 maal = {}
 
@@ -102,7 +165,7 @@ def nyt_maal(key, navn, enhed, kategori, kilde, decimaler=0, retning=0, beskrive
 
 # ---------- befolkning ----------
 bef = defaultdict(dict)          # kode -> år -> indbyggere 1. jan
-aldre = defaultdict(lambda: defaultdict(lambda: [0, 0, 0]))  # kode -> år -> [0-17, 18-64, 65+]
+aldre = defaultdict(lambda: defaultdict(lambda: [0, 0, 0, 0, 0]))  # kode -> år -> [0-17, 18-64, 65+, 67+, 80+]
 kilde_bef = "DST FOLK1A (1. kvartal)"
 for r in rows("FOLK1A"):
     k = kode(r["OMRÅDE"])
@@ -116,6 +179,10 @@ for r in rows("FOLK1A"):
     else:
         n = int(re.sub(r"\D", "", a) or 0)
         aldre[k][aar][0 if n < 18 else (1 if n < 65 else 2)] += v
+        if n >= 67:
+            aldre[k][aar][3] += v
+        if n >= 80:
+            aldre[k][aar][4] += v
 if not bef:
     kilde_bef = "DST FOLK1AM (januar)"
     for r in rows("FOLK1AM"):
@@ -132,6 +199,10 @@ if not bef:
         else:
             n = int(re.sub(r"\D", "", a) or 0)
             aldre[k][aar][0 if n < 18 else (1 if n < 65 else 2)] += v
+            if n >= 67:
+                aldre[k][aar][3] += v
+            if n >= 80:
+                aldre[k][aar][4] += v
 
 v = nyt_maal("bef", "Indbyggere", "personer", "Befolkning", kilde_bef,
              beskrivelse="Befolkningen 1. januar.")
@@ -156,6 +227,8 @@ for r in rows("BEV107"):
     k = kode(r["OMRÅDE"])
     if k in ALLE:
         komp[k][int(r["TID"][:4])][kode(r["BEVÆGELSE"])] += tal(r["INDHOLD"]) or 0
+aggreger(komp)
+REGION_METODE.update(foedselsoverskud="sum", nettotilflytning="sum")
 if komp:
     vf = nyt_maal("foedselsoverskud", "Fødselsoverskud pr. 1.000 indbyggere", "pr. 1.000", "Befolkning", "DST BEV107", 1, 0,
                   "Levendefødte minus døde i løbet af året, pr. 1.000 indbyggere ved årets start.")
@@ -296,16 +369,30 @@ if p.exists():
             for aar, x in zip(aarliste, raekke[2:]):
                 if aar and tal(x) is not None:
                     v[navn2kode[raekke[1]]][aar] = tal(x)
+    vaegt_regioner("erhvervsindk", lambda k, a: aldre[k].get(a, aldre[k].get(a + 1, [0, 0]))[1])
 
 v = nyt_maal("dispindk", "Disponibel indkomst pr. person", "kr.", "Indkomst", "DST INDKP101", 0, 1,
              "Gennemsnitlig disponibel indkomst for alle personer (15+ år), løbende priser.")
+dsp = defaultdict(lambda: defaultdict(dict))
 for r in rows("INDKP101"):
-    if not (r["ENHED"].startswith("116") and r["INDKOMSTTYPE"].startswith("100") and r["KOEN"].startswith("MOK")):
+    if not (r["INDKOMSTTYPE"].startswith("100 ") and r["KOEN"].startswith("MOK")):
         continue
     k = kode(r["OMRÅDE"])
     aar = int(r["TID"][:4])
     if k in ALLE and aar >= FRA:
-        v[k][aar] = tal(r["INDHOLD"])
+        dsp[k][aar][kode(r["ENHED"])] = tal(r["INDHOLD"])
+for k, d in dsp.items():
+    for aar, x in d.items():
+        if x.get("116") is not None:
+            v[k][aar] = x["116"]
+# regionerne: samlet beløb delt med antal personer (antal = beløb / gennemsnit for hver kommune)
+belob = {k: {a: [x["110"], x["110"] * 1000 / x["116"]] for a, x in d.items() if x.get("110") and x.get("116")}
+         for k, d in dsp.items() if k in KODER}
+for r, d in aggreger(belob, land=False).items():
+    if r in REGKODER:
+        for aar, (b, n) in d.items():
+            v[r][aar] = b * 1000 / n
+REGION_METODE["dispindk"] = "sum"
 
 # ---------- uddannelse (HFUDD11) ----------
 ud = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
@@ -372,6 +459,9 @@ def pr_indb(k, aar):
 
 
 drift, anlaeg, skat, udlig = oekonomi("REGK31", "OMRÅDE")
+for x in (drift, anlaeg, skat, udlig):
+    aggreger(x)
+REGION_METODE.update(driftpr="sum", anlaegpr="sum", skatpr="sum", udligpr="sum", budgetdriftpr="sum")
 v = nyt_maal("driftpr", "Nettodriftsudgifter pr. indbygger", "kr.", "Økonomi", "DST REGK31 (regnskab)", 0, 0,
              "Drift inkl. statsrefusion på hovedkonto 0-6, løbende priser, pr. indbygger 1. januar.")
 fordeling = defaultdict(dict)
@@ -394,6 +484,7 @@ for key, navn, src, besk, ret in (
                 v[k][aar] = x / n
 
 bdrift, banlaeg, bskat, budlig = oekonomi("BUDK32", "REGI07A")
+aggreger(bdrift)
 v = nyt_maal("budgetdriftpr", "Budgetterede nettodriftsudgifter pr. indbygger", "kr.", "Økonomi",
              "DST BUDK32 (vedtaget budget)", 0, 0,
              "Vedtaget budget for drift inkl. statsrefusion på hovedkonto 0-6, pr. indbygger.")
@@ -482,11 +573,8 @@ for k, aar, r, x in rk("FRKM126") or []:
     elif a.isdigit() and int(a) >= 80:
         frem[k][aar][1] += x or 0
 if frem:
-    for k in [x for x in frem if "000" not in frem]:  # landstal som summen af kommunerne
-        if k != "000":
-            for aar, (t, a80) in frem[k].items():
-                frem["000"][aar][0] += t
-                frem["000"][aar][1] += a80
+    aggreger(frem)  # regioner og hele landet som summen af kommunerne
+    REGION_METODE.update(frem_bef="sum", frem_vaekst="sum", frem_80="sum")
     v = nyt_maal("frem_bef", "Fremskrevet befolkning", "personer", "Befolkning", "DST FRKM126 (befolkningsfremskrivning 2026)", 0, 0,
                  "Danmarks Statistiks befolkningsfremskrivning fra 2026, antal indbyggere 1. januar.")
     v2 = nyt_maal("frem_vaekst", "Forventet befolkningsudvikling 2026-2040", "pct.", "Befolkning",
@@ -538,6 +626,8 @@ job = defaultdict(dict)
 for k, aar, r, x in rk("ERHV2A") or []:
     if kode(r["BRANCHEDB25"]) == "A-V" and kode(r["TAL"]) == "ANSATTE":
         job[k][aar] = x
+aggreger(job)
+REGION_METODE["jobs"] = "sum"
 if job and ras:
     v = nyt_maal("jobs", "Arbejdspladser pr. 100 16-64-årige", "pr. 100", "Erhverv", "DST ERHV2A og RAS201", 0, 0,
                  "Job med arbejdssted i kommunen pr. 100 indbyggere på 16-64 år. Over 100 betyder, at flere pendler ind end ud.")
@@ -546,6 +636,8 @@ nye = defaultdict(dict)
 for k, aar, r, x in rk("DEMO19") or []:
     if kode(r["MÆNGDE4"]) == "NYE":
         nye[k][aar] = x
+aggreger(nye)
+REGION_METODE["nye_firmaer"] = "sum"
 if nye:
     v = nyt_maal("nye_firmaer", "Nye firmaer pr. 1.000 indbyggere", "pr. 1.000", "Erhverv", "DST DEMO19", 1, 1,
                  "Nye firmaer i løbet af året pr. 1.000 indbyggere.")
@@ -554,6 +646,7 @@ if nye:
 # Indkomst
 simpel("IFOR12P", {"INDKN": "50"}, "lavindkomst", "Andel i lavindkomstfamilier", "pct.", "Indkomst", 1, -1,
        "Personer i familier med en disponibel indkomst under 50 pct. af medianindkomsten.")
+vaegt_regioner("lavindkomst", bef_aar)
 simpel("IFOR41", {"ULLIG": "70"}, "gini", "Gini-koefficient", "indeks", "Indkomst", 1, 0,
        "Ulighed i ækvivaleret disponibel indkomst. 0 = alle har samme indkomst, 100 = én har alt.")
 
@@ -566,6 +659,8 @@ anb = defaultdict(dict)
 for k, aar, r, x in rk("ANB7") or []:
     if kode(r["ALERAMS"]) == "9917" and r["TID"].endswith("H1"):
         anb[k][aar] = x
+aggreger(anb)
+REGION_METODE["anbragte"] = "sum"
 if anb:
     v = nyt_maal("anbragte", "Anbragte børn pr. 1.000 0-17-årige", "pr. 1.000", "Børn og ældre", "DST ANB7", 1, 0,
                  "Anbragte børn og unge på 0-17 år pr. 30. juni pr. 1.000 indbyggere på 0-17 år.")
@@ -574,6 +669,7 @@ for key, kd, navn in (("hjemmehjaelp", "130", "Andel 67+ årige med hjemmehjælp
                       ("plejehjem", "150", "Andel 67+ årige på plejehjem eller i plejebolig"),
                       ("traening", "160", "Andel 67+ årige, der modtager træning")):
     simpel("AED21", {"SERVYD": kd}, key, navn, "pct.", "Børn og ældre", 1, 0, "I procent af alle 67+ årige i kommunen.")
+    vaegt_regioner(key, lambda k, a: aldre[k].get(a, [0, 0, 0, 0])[3])
 simpel("AED16", {"MÆNGDE4": "140"}, "ventetid_pleje", "Ventetid til plejebolig", "dage", "Børn og ældre", 0, -1,
        "Gennemsnitlig ventetid i dage til plejehjem eller plejebolig for 67+ årige på den generelle venteliste.")
 
@@ -629,15 +725,13 @@ if el:
 # Fritid og samfund
 simpel("IDRAKT02", {"KON": "10", "ALDER1": "TOT"}, "idraet", "Medlemskaber af idrætsforeninger", "pct.", "Fritid og samfund", 1, 0,
        "Medlemskaber af idrætsorganisationer i procent af befolkningen (én person kan have flere).")
+vaegt_regioner("idraet", bef_aar)
 fk = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
 for k, aar, r, x in rk("KM6") or []:
     fk[k][aar][0 if kode(r["FKMED"]) == "F" else 1] += x or 0
 if fk:
-    for k in [x for x in fk if "000" not in fk]:
-        if k != "000":
-            for aar, (m, u) in fk[k].items():
-                fk["000"][aar][0] += m
-                fk["000"][aar][1] += u
+    aggreger(fk)
+    REGION_METODE["folkekirke"] = "sum"
     v = nyt_maal("folkekirke", "Andel medlemmer af folkekirken", "pct.", "Fritid og samfund", "DST KM6", 1, 0,
                  "Medlemmer af folkekirken i procent af befolkningen 1. januar.")
     for k, d in fk.items():
@@ -648,6 +742,7 @@ kv = defaultdict(lambda: defaultdict(dict))
 partinavne = dict(vaerdi_tekster("KVRES", "VALRES")[1])
 for k, aar, r, x in rk("KVRES") or []:
     kv[k][aar][kode(r["VALRES"])] = x
+aggreger(kv)  # DST mangler regionstal for nogle valg; stemmerne lægges da sammen fra kommunerne
 valg = {}
 if kv:
     v = nyt_maal("valgdeltagelse", "Valgdeltagelse ved kommunalvalg", "pct.", "Fritid og samfund", "DST KVRES", 1, 1,
@@ -666,6 +761,83 @@ if kv:
             andele.append(round((x.get("GSEJR") or 0) / x["GS"] * 100, 1))
             valg["v"][k] = andele
 
+# ---------- opdelinger (vises som stablede søjler eller linjer) ----------
+opdelinger = {}
+
+
+def ny_opdeling(key, navn, enhed, kategori, kilde, dele, data, decimaler=1, stak="andel", total=None, beskrivelse=""):
+    """data[kode][år] = liste med én værdi pr. del, i den endelige enhed.
+    stak: "andel" (delene summer til 100), "sum" (delene summer til total) eller "netto" (plus og minus)."""
+    rnd = (lambda x: round(x)) if decimaler == 0 else (lambda x: round(x, decimaler))
+    aarset = sorted({a for d in data.values() for a in d if a >= FRA})
+    v = {}
+    for k in KODER + ["000"] + REGKODER:
+        d = data.get(k)
+        if d and any(d.get(a) for a in aarset):
+            v[k] = [None if d.get(a) is None else [rnd(x) for x in d[a]] for a in aarset]
+    if v:
+        opdelinger[key] = {"navn": navn, "enhed": enhed, "kategori": kategori, "kilde": kilde, "decimaler": decimaler,
+                           "stak": stak, "total": total, "dele": dele, "beskrivelse": beskrivelse, "aar": aarset, "v": v}
+
+
+if komp:
+    ny_opdeling("befudv", "Befolkningstilvækst og dens dele", "pr. 1.000", "Befolkning", "DST BEV107",
+                ["Fødselsoverskud", "Nettotilflytning inden for Danmark", "Nettoindvandring", "Korrektioner"],
+                {k: {a: [x.get(c, 0) / x["B01A"] * 1000 for c in ("B04", "B07", "B10", "B12")]
+                     for a, x in d.items() if x.get("B01A")} for k, d in komp.items()},
+                1, "netto", "Befolkningstilvækst",
+                "Årets befolkningstilvækst delt op i fødselsoverskud (fødte minus døde), nettotilflytning fra resten af "
+                "landet, nettoindvandring fra udlandet og DST's korrektioner, pr. 1.000 indbyggere ved årets start.")
+ny_opdeling("alder", "Befolkningen efter alder", "pct.", "Befolkning", kilde_bef,
+            ["0-17 år", "18-64 år", "65-79 år", "80 år og derover"],
+            {k: {a: [g[0] / bef[k][a] * 100, g[1] / bef[k][a] * 100, (g[2] - g[4]) / bef[k][a] * 100, g[4] / bef[k][a] * 100]
+                 for a, g in d.items() if bef[k].get(a)} for k, d in aldre.items()},
+            1, "andel", beskrivelse="Befolkningen 1. januar fordelt på aldersgrupper, i procent.")
+if ras:
+    ny_opdeling("tilknytning", "16-64-årige efter tilknytning til arbejdsmarkedet", "pct.", "Beskæftigelse", "DST RAS201",
+                ["Beskæftigede", "Ledige", "Uden for arbejdsstyrken"],
+                {k: {a: [x["besk"] / x["1664"] * 100, x["ledig"] / x["1664"] * 100, x["uden"] / x["1664"] * 100]
+                     for a, x in d.items() if x["1664"]} for k, d in ras.items()},
+                1, "andel", beskrivelse="De 16-64-årige ultimo november efter socioøkonomisk status, i procent.")
+if auh and ras:
+    YD = [("Ledige", ["TOTLE", "FD"]), ("Aktivering og støttet beskæftigelse", ["TOTVO", "TOTSB"]),
+          ("Sygdom, kontanthjælp og ressourceforløb mv.", ["TOTYD"]), ("Barsel og orlov", ["TOTAN"]),
+          ("Førtidspension", ["FP"]), ("Efterløn, senior- og tidlig pension mv.", ["TOTTB", "-FP"])]
+
+    def yd_sum(x, koder):
+        return sum(-(x.get(c[1:]) or 0) if c.startswith("-") else (x.get(c) or 0) for c in koder)
+    ny_opdeling("forsoergelse", "Offentligt forsørgede efter ydelse", "pr. 100", "Beskæftigelse", "DST AUH01 og RAS201",
+                [n for n, _ in YD],
+                {k: {a: [yd_sum(x, c) / p1664(k, a) * 100 for _, c in YD] for a, x in d.items() if p1664(k, a)}
+                 for k, d in auh.items()},
+                1, "sum", "I alt",
+                "Fuldtidsmodtagere af offentlige ydelser (ekskl. SU og folkepension) pr. 100 indbyggere på 16-64 år, "
+                "delt op efter ydelse.")
+if erhv:
+    BR = [("Landbrug, skovbrug og fiskeri", [0]), ("Industri, råstof og forsyning", [1]), ("Bygge og anlæg", [2]),
+          ("Handel og transport mv.", [3]), ("Privat service og øvrige", [4, 5, 6, 8, 9]),
+          ("Offentlig administration, undervisning og sundhed", [7])]
+    ny_opdeling("brancher", "Beskæftigede efter branche", "pct.", "Erhverv", "DST RAS301",
+                [n for n, _ in BR],
+                {k: {a: [sum(xs[i] for i in ii) / sum(xs) * 100 for _, ii in BR] for a, xs in d.items() if sum(xs)}
+                 for k, d in erhv.items()},
+                1, "andel", beskrivelse="Beskæftigede med bopæl i området (ultimo november) fordelt på brancher, i procent. "
+                "Privat service og øvrige dækker information og kommunikation, finansiering og ejendom, erhvervsservice, "
+                "kultur og anden service samt uoplyst branche.")
+UDD = [("Grundskole", ["H10"]), ("Gymnasial", ["H20", "H35"]), ("Erhvervsfaglig", ["H30"]),
+       ("Kort videregående", ["H40"]), ("Mellemlang og bachelor", ["H50", "H60"]), ("Lang videregående og ph.d.", ["H70", "H80"])]
+ny_opdeling("uddannelse", "25-64-årige efter højest fuldførte uddannelse", "pct.", "Uddannelse", "DST HFUDD11",
+            [n for n, _ in UDD],
+            {k: {a: [sum(x[h] for h in hh) / (x["TOT"] - x["H90"]) * 100 for _, hh in UDD]
+                 for a, x in d.items() if x["TOT"] - x["H90"] > 0} for k, d in ud.items()},
+            1, "andel", beskrivelse="Højest fuldførte uddannelse blandt 25-64-årige, i procent. Personer med uoplyst uddannelse er udeladt.")
+ny_opdeling("udgifter", "Nettodriftsudgifter efter hovedområde", "kr.", "Økonomi", "DST REGK31 (regnskab)",
+            ["Byudvikling, miljø og forsyning"] + list(HOVEDKONTI.values())[2:],
+            {k: {a: [(hk.get("0", 0) + hk.get("1", 0)) / pr_indb(k, a)] + [hk.get(h, 0) / pr_indb(k, a) for h in "23456"]
+                 for a, hk in d.items() if pr_indb(k, a)} for k, d in drift.items()},
+            0, "sum", "Nettodriftsudgifter i alt",
+            "Kommunernes nettodriftsudgifter pr. indbygger fordelt på hovedområder i den kommunale kontoplan, løbende priser.")
+
 # ---------- pak målene ----------
 ud_maal = {}
 for key, m in maal.items():
@@ -676,10 +848,12 @@ for key, m in maal.items():
     dec = m["decimaler"]
     m["aar"] = aarset
     m["v"] = {}
-    for k in KODER + ["000"]:
+    for k in KODER + ["000"] + REGKODER:
         d = vals.get(k, {})
         if d:
             m["v"][k] = [None if d.get(a) is None else round(d[a], dec) if dec else round(d[a]) for a in aarset]
+    if any(r in m["v"] for r in REGKODER):
+        m["region"] = REGION_METODE.get(key, "dst")
     ud_maal[key] = m
 
 # budgetaftaler 2027
@@ -703,15 +877,20 @@ for navn, a in analyse.items():
 ud = {
     "genereret": dt.date.today().isoformat(),
     "kommuner": kommuner,
+    "regioner": regioner,
     "hovedkonti": list(HOVEDKONTI.values()),
     "maal": ud_maal,
     "udgiftsfordeling": {k: {str(a): fordeling[k][a] for a in sorted(fordeling[k]) if a >= FRA} for k in fordeling},
     "budget2027": budget,
     "erhverv": erhverv,
     "valg": valg,
+    "opdelinger": opdelinger,
 }
 UD.parent.mkdir(parents=True, exist_ok=True)
 UD.write_text(json.dumps(ud, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(f"{UD}: {UD.stat().st_size // 1024} KB, {len(kommuner)} kommuner, mål: {', '.join(ud_maal)}")
 for key, m in ud_maal.items():
-    print(f"  {key:16} {m['aar'][0]}-{m['aar'][-1]}  {len(m['v'])} områder  land={m['v'].get('000', [None])[-1]}")
+    print(f"  {key:16} {m['aar'][0]}-{m['aar'][-1]}  {len(m['v'])} områder  land={m['v'].get('000', [None])[-1]}"
+          f"  region={m.get('region', '-')}")
+for key, o in opdelinger.items():
+    print(f"  opdeling {key:14} {o['aar'][0]}-{o['aar'][-1]}  {len(o['v'])} områder  land={o['v'].get('000', [None])[-1]}")

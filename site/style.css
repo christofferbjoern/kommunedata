@@ -225,3 +225,28 @@ p .ib { cursor: default; margin: 0 2px; }
 @media (max-width: 600px) {
   #info { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 72vh; border-radius: 14px 14px 0 0; border-bottom: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); box-shadow: 0 -6px 28px rgba(0,0,0,.22); }
 }
+
+/* opdelte figurer: stablede søjler eller linjer */
+.chart.opd { grid-column: 1 / -1; }
+.chart.opd .fig { height: 260px; }
+.chead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-bottom: 2px; }
+.segknap { display: inline-flex; flex: none; }
+.segknap button { min-height: 36px; font-size: 14px; padding: 4px 12px; border-radius: 0; margin-left: -1px; }
+.segknap button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.segknap button:last-child { border-radius: 0 8px 8px 0; }
+.segknap button:focus-visible { position: relative; z-index: 1; }
+.legend i.tot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); vertical-align: -1px; }
+.fig .dot.tot { fill: var(--ink); }
+.fig .bandhov { fill: var(--ink); opacity: .06; }
+#tip .tr i.sq { width: 10px; height: 10px; border-radius: 2px; }
+#tip .tr i.sq.tot { background: var(--ink); border-radius: 50%; }
+tr.land td { font-weight: 600; border-top: 1px solid var(--ink2); }
+#info .meta2 { font-size: 13px; color: var(--ink2); margin: 0 0 4px; }
+.mapbox.regmode path { stroke-width: .35; }
+@media (max-width: 600px) {
+  .chart.opd .fig { height: 220px; }
+  .segknap button { font-size: 13.5px; padding: 4px 10px; }
+}
+td.nw { white-space: nowrap; }
+#tip { max-width: 320px; }
+#tip .tr .tv { white-space: nowrap; }
