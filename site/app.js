@@ -1155,7 +1155,7 @@
     if (erRegion(kode) && op.basis === 'region') op.basis = 'land';
     if (op.kode !== kode) {
       op.kode = kode; op.punkter = opPunkter(kode, op.basis); op.budget = erRegion(kode) ? [] : opBudgetPunkter(D.budget2027[kode]);
-      op.opm = new Set(op.punkter.slice(0, 2).map(p => p.key)); op.bud = new Set(op.budget.filter(p => p.start).map(p => p.id)); op.figs = [null, 'ingen'];
+      op.opm = new Set(op.punkter.slice(0, 2).map(p => p.key)); op.bud = new Set(op.budget.filter(p => p.start).map(p => p.id)); op.figs = [null, 'ingen']; op.fig0Ingen = false; op.figs1Auto = false;
     }
     return op;
   }
@@ -1195,7 +1195,7 @@
             ${opSkjult ? `<p class="muted small">${opSkjult} valgt${opSkjult > 1 ? 'e' : ''} punkt${opSkjult > 1 ? 'er' : ''} fra andre kategorier er stadig med i notatet.</p>` : ''}
           </fieldset>
           <fieldset><legend>Figurer</legend>
-            <p class="hj">Vælg op til to figurer, der understøtter pointerne. To figurer står ved siden af hinanden.</p>
+            <p class="hj">Vælg op til to figurer blandt de valgte opmærksomhedspunkter. Teksten henviser automatisk til figuren efter pointen ("jf. figur 1"). To figurer står ved siden af hinanden.</p>
             <label class="opbasis" for="opfig0">Figur 1<select id="opfig0" data-i="0"></select></label>
             <label class="opbasis" for="opfig1">Figur 2<select id="opfig1" data-i="1"></select></label>
           </fieldset>
@@ -1211,7 +1211,7 @@
       else if (t.name === 'bud') t.checked ? op.bud.add(t.value) : op.bud.delete(t.value);
       else if (t.id === 'opkat') { op.kat = t.value; onepager(); return; }
       else if (t.id === 'opbasis') { op.basis = t.value; store.set('opBasis', op.basis); op.kode = null; opState(kode); onepager(); return; }
-      else if (t.dataset.i) op.figs[+t.dataset.i] = t.value;
+      else if (t.dataset.i) { op.figs[+t.dataset.i] = t.value; if (t.dataset.i === '1') op.figs1Auto = t.value !== 'ingen'; else op.fig0Ingen = t.value === 'ingen'; }
       tegnNotat(kode);
     });
     $('#opprint').addEventListener('click', () => window.print());
@@ -1230,16 +1230,20 @@
   }
 
   function opFigurValg(op, kode) {
-    const std = OP_STD.filter(g => op.std.has(g.id)).flatMap(g => g.maal).filter(x => D.maal[x] && !UDENKURVE.has(x));
+    // Kun de valgte opmærksomhedspunkter kan blive til figurer, så hver figur altid hører til en pointe i teksten.
     const opm = op.punkter.filter(p => op.opm.has(p.key)).map(p => p.key);
-    const alle = [...new Set([...opm, ...std])];
-    const valg = [['ingen', 'Ingen figur', '']];
+    const alle = opm.filter(x => !UDENKURVE.has(x));
+    const valg = [['ingen', alle.length ? 'Ingen figur' : 'Vælg et opmærksomhedspunkt først', '']];
     alle.forEach(x => valg.push(['kort:' + x, `Danmarkskort: ${D.maal[x].navn}`, 'Danmarkskort med alle kommuner']));
     alle.filter(x => D.maal[x].aar.length > 1).forEach(x => valg.push(['lin:' + x, `${D.maal[x].navn}: ${K[kode].navn} og ${D.maal[x].v['000'] ? 'hele landet' : 'medianen'}`, 'Udvikling over tid']));
     const gyldig = new Set(valg.map(v => v[0]));
     if (!op.figs) op.figs = [null, 'ingen'];
-    if (!op.figs[0] || !gyldig.has(op.figs[0])) op.figs[0] = opm.length ? 'kort:' + opm[0] : 'ingen';
-    if (!gyldig.has(op.figs[1])) op.figs[1] = 'ingen';
+    // En figur, hvis pointe er fravalgt, skifter til næste valgte pointe uden figur (eller ingen figur).
+    const fri = () => alle.find(x => !op.figs.some(f => f && f.split(':')[1] === x));
+    if (!op.figs[0] || !gyldig.has(op.figs[0]) || (op.figs[0] === 'ingen' && !op.fig0Ingen)) { op.figs[0] = 'ingen'; const x = fri(); op.figs[0] = x ? 'kort:' + x : 'ingen'; }
+    if (!gyldig.has(op.figs[1])) { op.figs[1] = 'ingen'; const x = op.figs1Auto && fri(); op.figs[1] = x ? 'kort:' + x : 'ingen'; }
+    // Figur 2 uden figur 1 rykker op, så nummereringen følger rækkefølgen.
+    if (op.figs[0] === 'ingen' && op.figs[1] !== 'ingen') { op.figs = [op.figs[1], 'ingen']; op.figs1Auto = false; op.fig0Ingen = false; }
     return valg;
   }
 
@@ -1274,8 +1278,9 @@
     const fuldt = opFuldtNavn(kode);
     const brugt = new Set();
     const figSpecs = op.figs.filter(f => f && f !== 'ingen');
-    const figNr = new Map(figSpecs.map((f, i) => [f.split(':')[1], i + 1]));
-    const jf = key => figNr.has(key) ? `, <i>jf. figur ${figNr.get(key)}</i>` : '';
+    const figNr = new Map();
+    figSpecs.forEach((f, i) => { const k = f.split(':')[1]; figNr.set(k, [...(figNr.get(k) || []), i + 1]); });
+    const jf = key => figNr.has(key) ? `, <i>jf. figur ${figNr.get(key).join(' og ')}</i>` : '';
     const figs = figSpecs.map((f, i) => { const x = opFigur(f, kode, i + 1); return typeof x === 'string' ? { html: x } : x; }).filter(f => f.html);
     const figHTML = figs.length > 1 ? `<div class="figpar">${figs.map(f => f.html).join('')}</div>` : figs.length ? figs[0].html : '';
 
@@ -1294,7 +1299,7 @@
     }
     // 2) og 3) standardinformationer som sætninger
     const saetninger = afsnit => OP_STD.filter(g => g.afsnit === afsnit && op.std.has(g.id)).flatMap(g => g.maal.filter(x => D.maal[x]))
-      .map(x => { const t = opSaetning(D.maal[x], x, kode, op.basis); if (t) brugt.add(D.maal[x].kilde); return t ? t.replace(/\.$/, jf(x) + '.') : ''; }).filter(Boolean);
+      .map(x => { const t = opSaetning(D.maal[x], x, kode, op.basis); if (t) brugt.add(D.maal[x].kilde); return t || ''; }).filter(Boolean);
     const fin = saetninger('finans').join(' ');
     let bag = saetninger('baggrund');
     if (bag.length && !reg && D.maal.taethed) {
