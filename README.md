@@ -38,7 +38,7 @@ Data til en oversigt over de 98 danske kommuner: økonomi, befolkning, beskæfti
 
 ## Hjemmesiden (Kommuneblik)
 
-Mappen `site/` er en statisk hjemmeside uden byggetrin: `index.html`, `style.css`, `app.js` og tre datafiler.
+Mappen `site/` er en statisk hjemmeside uden byggetrin: `index.html`, `style.css`, `app.js`, `excel.js` og tre datafiler.
 
 | Fil | Laves af |
 |---|---|
@@ -49,6 +49,8 @@ Mappen `site/` er en statisk hjemmeside uden byggetrin: `index.html`, `style.css
 Workflowet bygger `data.json` igen efter hver DST-opdatering.
 
 `data.json` har tal for de 98 kommuner, hele landet (`000`) og de fem regioner (`081`-`085`). Regionstal tages fra DST, hvor tabellen har dem. Ellers lægges kommunerne sammen (antal) eller vægtes sammen (andele); metoden står i feltet `region` for hvert mål. Under `opdelinger` ligger figurerne, der kan vises som stablede søjler (befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og driftsudgifter).
+
+**Hent som Excel:** Download-ikonet ved hver figur (og knappen ved kortene og ranglisten) laver et Excel-ark i browseren med `excel.js`, uden server. Arket har tre faner: *Figur* med tallene og et Excel-diagram, der er tegnet ud fra cellerne (kortene kommer med som billede plus en rangeret søjlefigur), *Alle områder* med hele landet, regionerne og alle kommuner i alle år, og *Om tallene* med kilde, enhed og forklaring.
 
 Prøv siden lokalt med `python -m http.server -d site` og åbn http://localhost:8000.
 

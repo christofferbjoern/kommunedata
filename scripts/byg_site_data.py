@@ -348,10 +348,11 @@ if erhv:
             for aar, xs in d.items():
                 if sum(xs):
                     v[k][aar] = xs[i] / sum(xs) * 100
-    sidste = max(a for d in erhv.values() for a in d)
-    erhverv = {"aar": sidste, "grupper": [g for g, _ in GRUPPER],
-               "v": {k: [round(x / sum(d[sidste]) * 100, 1) for x in d[sidste]] for k, d in erhv.items()
-                     if sum(d.get(sidste, [0]))}}
+    # alle år, så tallene kan hentes til Excel; figuren viser det seneste år
+    e_aar = sorted({a for d in erhv.values() for a in d if a >= FRA})
+    erhverv = {"aar": e_aar, "grupper": [g for g, _ in GRUPPER],
+               "v": {k: [[round(x / sum(d[a]) * 100, 1) for x in d[a]] if sum(d.get(a, [0])) else None for a in e_aar]
+                     for k, d in erhv.items() if any(sum(d.get(a, [0])) for a in e_aar)}}
 
 # ---------- indkomst ----------
 p = ROD / "data" / "erhvervsindkomst" / "Erhvervsindkomst.csv"
@@ -751,15 +752,22 @@ if kv:
         for aar, x in d.items():
             if x.get("V"):
                 v[k][aar] = (x.get("AS") or 0) / x["V"] * 100
-    sidste = max(a for d in kv.values() for a in d)
-    partier = [p for p in partinavne if p.startswith("GS") and p not in ("GS", "GSEJR")]
-    valg = {"aar": sidste, "partier": [partinavne[p] for p in partier] + ["Lokale lister og andre"], "v": {}}
+    # alle valg, så tallene kan hentes til Excel; figuren viser det seneste valg
+    v_aar = sorted({a for d in kv.values() for a in d if a >= FRA})
+    brugt = {p for d in kv.values() for x in d.values() for p, n in x.items() if n}
+    partier = [p for p in partinavne if p.startswith("GS") and p not in ("GS", "GSEJR") and p in brugt]
+    valg = {"aar": v_aar, "partier": [partinavne[p] for p in partier] + ["Lokale lister og andre"], "v": {}}
     for k, d in kv.items():
-        x = d.get(sidste, {})
-        if x.get("GS"):
-            andele = [round((x.get(p) or 0) / x["GS"] * 100, 1) for p in partier]
-            andele.append(round((x.get("GSEJR") or 0) / x["GS"] * 100, 1))
-            valg["v"][k] = andele
+        raekke = []
+        for a in v_aar:
+            x = d.get(a, {})
+            if x.get("GS"):
+                raekke.append([round((x.get(p) or 0) / x["GS"] * 100, 1) for p in partier]
+                              + [round((x.get("GSEJR") or 0) / x["GS"] * 100, 1)])
+            else:
+                raekke.append(None)
+        if any(raekke):
+            valg["v"][k] = raekke
 
 # ---------- opdelinger (vises som stablede søjler eller linjer) ----------
 opdelinger = {}

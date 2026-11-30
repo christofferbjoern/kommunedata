@@ -250,3 +250,10 @@ tr.land td { font-weight: 600; border-top: 1px solid var(--ink2); }
 td.nw { white-space: nowrap; }
 #tip { max-width: 320px; }
 #tip .tr .tv { white-space: nowrap; }
+
+/* download til Excel: samme runde knap som infotegnet */
+.ib.dlb svg { width: 11px; height: 11px; display: block; }
+.ib.dlb[aria-busy=true] { opacity: .45; cursor: progress; }
+.ib.dlb.fejl, .ib-txt.fejl .ib.dlb { border-color: var(--red); color: var(--red); }
+.ib-txt[aria-busy=true] { cursor: progress; opacity: .7; }
+.ib + .ib { margin-left: 8px; }

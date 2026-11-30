@@ -307,8 +307,8 @@
     return `<details class="tbl"><summary>Vis tallene</summary><div class="scroll"><table><thead><tr><th>År</th>${serier.map(s => `<th class="num">${esc(s.navn)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></details>`;
   }
   const legendHTML = serier => serier.length < 2 ? '' : `<div class="legend">${serier.map(s => `<span><i class="line" style="background:${s.farve}"></i>${esc(s.navn)}</span>`).join('')}</div>`;
-  function chartCard(id, m, titel, sub, serier) {
-    return `<div class="chart"><h3>${esc(titel)}${ib(m.key)}</h3><p class="sub">${sub}</p>${legendHTML(serier)}<div class="fig" id="${id}"></div>${tabelHTML(m.aar, serier, m)}</div>`;
+  function chartCard(id, m, titel, sub, serier, dl) {
+    return `<div class="chart"><h3>${esc(titel)}${ib(m.key)}${dl ? dlKnap(dl, titel) : ''}</h3><p class="sub">${sub}</p>${legendHTML(serier)}<div class="fig" id="${id}"></div>${tabelHTML(m.aar, serier, m)}</div>`;
   }
 
   /* ---------- fliser ---------- */
@@ -373,11 +373,12 @@
   /* ---------- erhvervsstruktur (RAS301) ---------- */
   function erhvervHTML(kode) {
     const E = D.erhverv; if (!E || !E.v || !E.v[kode]) return '';
-    const a = E.v[kode], l = E.v['000'] || [], navn = K[kode].navn;
+    const li = sidsteIdx(E.v[kode]); if (li < 0) return '';
+    const a = E.v[kode][li], l = (E.v['000'] || [])[li] || [], navn = K[kode].navn, aar = E.aar[li];
     const hi = Math.max(...a, ...l) || 1;
     const p = x => nf(1).format(x) + ' pct.';
     const rk = E.grupper.map((g, i) => `<div class="row br"><span>${esc(g)}</span><span class="track"><b style="left:0;width:${Math.max(a[i] / hi * 100, .4)}%"></b>${l[i] != null ? `<span class="med" style="left:${l[i] / hi * 100}%"></span>` : ''}</span><span class="v">${esc(p(a[i]))}</span></div>`).join('');
-    return `<div class="chart" style="grid-column:1/-1"><h3>Hvor arbejder borgerne? ${esc(E.aar)}${ib('_erhverv')}</h3><p class="sub">Beskæftigede med bopæl i ${esc(navn)} fordelt på brancher, i procent. Stregen viser hele landet.</p>
+    return `<div class="chart" style="grid-column:1/-1"><h3>Hvor arbejder borgerne? ${esc(aar)}${ib('_erhverv')}${dlKnap(`erhverv:${kode}`, 'branchefordelingen')}</h3><p class="sub">Beskæftigede med bopæl i ${esc(navn)} fordelt på brancher, i procent. Stregen viser hele landet.</p>
       <div class="rows">${rk}</div>
       <div class="legend"><span><i style="background:var(--s1)"></i>${esc(navn)}</span><span><i class="mk"></i>Hele landet</span></div>
       <details class="tbl"><summary>Vis tallene</summary><div class="scroll"><table><thead><tr><th>Branche</th><th class="num">${esc(navn)}</th><th class="num">Hele landet</th></tr></thead><tbody>${E.grupper.map((g, i) => `<tr><td>${esc(g)}</td><td class="num">${esc(p(a[i]))}</td><td class="num">${l[i] != null ? esc(p(l[i])) : '–'}</td></tr>`).join('')}</tbody></table></div></details></div>`;
@@ -386,16 +387,232 @@
   /* ---------- kommunalvalg (KVRES) ---------- */
   function valgHTML(kode) {
     const V = D.valg; if (!V || !V.v || !V.v[kode]) return '';
-    const a = V.v[kode], l = V.v['000'] || [], navn = K[kode].navn;
+    const li = sidsteIdx(V.v[kode]); if (li < 0) return '';
+    const a = V.v[kode][li], l = (V.v['000'] || [])[li] || [], navn = K[kode].navn, aar = V.aar[li];
     const idx = V.partier.map((_, i) => i).filter(i => a[i] > 0 || (l[i] || 0) >= 1).sort((x, y) => a[y] - a[x]);
     const hi = Math.max(...idx.map(i => Math.max(a[i], l[i] || 0))) || 1;
     const p = x => nf(1).format(x) + ' pct.';
     const rk = idx.map(i => `<div class="row br"><span>${esc(V.partier[i])}</span><span class="track"><b style="left:0;width:${Math.max(a[i] / hi * 100, .4)}%"></b>${l[i] != null ? `<span class="med" style="left:${l[i] / hi * 100}%"></span>` : ''}</span><span class="v">${esc(p(a[i]))}</span></div>`).join('');
-    return `<div class="chart" style="grid-column:1/-1"><h3>Kommunalvalget ${esc(V.aar)}${ib('_valg')}</h3><p class="sub">Partiernes andel af de gyldige stemmer i ${esc(navn)}. Stregen viser hele landet.</p>
+    return `<div class="chart" style="grid-column:1/-1"><h3>Kommunalvalget ${esc(aar)}${ib('_valg')}${dlKnap(`valg:${kode}`, 'valgresultatet')}</h3><p class="sub">Partiernes andel af de gyldige stemmer i ${esc(navn)}. Stregen viser hele landet.</p>
       <div class="rows">${rk}</div>
       <div class="legend"><span><i style="background:var(--s1)"></i>${esc(navn)}</span><span><i class="mk"></i>Hele landet</span></div>
       <details class="tbl"><summary>Vis tallene</summary><div class="scroll"><table><thead><tr><th>Parti</th><th class="num">${esc(navn)}</th><th class="num">Hele landet</th></tr></thead><tbody>${idx.map(i => `<tr><td>${esc(V.partier[i])}</td><td class="num">${esc(p(a[i]))}</td><td class="num">${l[i] != null ? esc(p(l[i])) : '–'}</td></tr>`).join('')}</tbody></table></div></details></div>`;
   }
+
+  /* ---------- hent som Excel (tal + et rigtigt Excel-diagram, se excel.js) ---------- */
+  const HEX = ['257DE0', 'F47230', '00B894', 'F2A600', 'EE7FAC', '008A17'], HEX_REF = '8A8A8A', HEX_INK = '191919';
+  const DL_IKON = '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const dlKnap = (spec, navn) => `<button type="button" class="ib dlb" data-dl="${esc(spec)}" aria-label="Hent ${esc(navn)} som Excel-ark" title="Hent tallene og figuren som Excel-ark">${DL_IKON}</button>`;
+  const dlTxt = (spec, navn) => `<button type="button" class="ib-txt" data-dl="${esc(spec)}" aria-label="Hent ${esc(navn)} som Excel-ark"><span class="ib dlb" aria-hidden="true">${DL_IKON}</span><span class="t">Hent som Excel</span></button>`;
+  const talStil = dec => dec === 0 ? 2 : dec === 1 ? 3 : 4;
+  const hovedRk = xs => xs.map(v => ({ v, s: 8 }));  // fed og ombrudt
+  const celle = (v, dec) => v == null || !isFinite(v) ? null : { v, s: talStil(dec) };
+  const sidsteIdx = a => { let li = -1; (a || []).forEach((x, i) => { if (x != null) li = i; }); return li; };
+  const OPD_REGION = { befudv: 'sum', udgifter: 'sum' };
+  function omraader() {
+    return [{ kode: '000', navn: 'Hele landet', type: 'Hele landet', region: '' },
+      ...REGK.map(r => ({ kode: r, navn: K[r].navn, type: 'Region', region: '' })),
+      ...KODER.slice().sort((a, b) => K[a].navn.localeCompare(K[b].navn, 'da')).map(k => ({ kode: k, navn: K[k].navn, type: 'Kommune', region: K[k].region }))];
+  }
+  const OMR_HOVED = ['Kode', 'Område', 'Type', 'Region'];
+  const omrCeller = o => [o.kode, o.navn, o.type, o.region];
+  function alleArkMaal(m) {
+    const rows = [hovedRk([...OMR_HOVED, ...m.aar])];
+    omraader().forEach(o => { const a = m.v[o.kode]; rows.push([...omrCeller(o), ...m.aar.map((_, i) => celle(a ? a[i] : null, m.decimaler))]); });
+    return { navn: 'Alle områder', rows, bredder: [7, 24, 12, 22, ...m.aar.map(() => 11)], frys: [1, 2], filter: true };
+  }
+  function alleArkLang(aar, dele, hent, dec, medTotal) {
+    const rows = [hovedRk([...OMR_HOVED, 'År', ...dele, ...(medTotal ? ['I alt'] : [])])];
+    omraader().forEach(o => {
+      const a = hent(o.kode); if (!a) return;
+      aar.forEach((y, i) => { const x = a[i]; if (x) rows.push([...omrCeller(o), y, ...x.map(v => celle(v, dec)), ...(medTotal ? [celle(sumAf(x), dec)] : [])]); });
+    });
+    return { navn: 'Alle områder', rows, bredder: [7, 24, 12, 22, 7, ...dele.map(() => 16), ...(medTotal ? [12] : [])], frys: [1, 2], filter: true };
+  }
+  function omArk(titel, felter) {
+    const rows = [[{ v: titel, s: 5 }], []];
+    felter.forEach(([l, t]) => {
+      if (t == null || t === '') return;
+      String(t).split(/\n\s*\n/).forEach((afsnit, i) => rows.push([i ? null : { v: l, s: 1 }, { v: afsnit.trim(), s: 6 }]));
+    });
+    rows.push([], [{ v: 'Bemærk', s: 1 }, { v: 'Figuren på arket Figur er et almindeligt Excel-diagram, der bygger på tallene i arket. Du kan ændre farver, skrift og diagramtype direkte i Excel. Arket Alle områder har tallene for hele landet, de fem regioner og alle 98 kommuner i alle år.', s: 6 }],
+      [{ v: 'Hentet', s: 1 }, `${new Date().toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' })} fra Kommuneblik (datasnapshot ${D.genereret})`],
+      [{ v: 'Data og kode', s: 1 }, 'github.com/christofferbjoern/kommunedata']);
+    return { navn: 'Om tallene', rows, bredder: [16, 110] };
+  }
+  const aarTxt = aar => `${aar[0]}–${aar[aar.length - 1]}`;
+  const maalFelter = m => [['Mål', m.navn], ['Enhed', m.enhed], ['Kilde', m.kilde], ['År', aarTxt(m.aar)], ['Forklaring', infoTekst(m.key)],
+    ['Regionstal', m.region ? REGTXT[m.region] : 'Findes kun for kommuner, ikke for regioner.']];
+  // Figur-arket: titel, undertitel, tom række, overskrifter (række 4) og tal fra række 5; diagrammet står til højre for tallene
+  function figurArk(titel, under, hoved, data, diagram, ekstra = {}) {
+    const rows = [[{ v: titel, s: 5 }], [{ v: under, s: 7 }], [], hovedRk(hoved), ...data];
+    let d = null;
+    if (diagram) {
+      d = { titel, hoved: 3, ...diagram, kat: { r0: 4, r1: 3 + data.length, ...diagram.kat } };
+      if (!d.fra) { d.fra = [hoved.length + 1, 3]; d.til = [hoved.length + 1 + (d.bred || 10), 3 + (d.hoej || 22)]; }
+    }
+    return { navn: 'Figur', rows, bredder: ekstra.bredder || [10, ...hoved.slice(1).map(() => 15)], diagram: d, billede: ekstra.billede };
+  }
+
+  function wbLinje(key, koder, refType) {
+    const m = D.maal[key]; m.key = key;
+    const serier = koder.map((k, i) => K[k] ? { navn: K[k].navn, vals: m.v[k] || [], farve: HEX[i] } : null).filter(Boolean);
+    if (!SUM.has(key)) { const rf = ref(m, refType === 'r' ? REGK : KODER); serier.push({ navn: rf.navn, vals: rf.vals, farve: HEX_REF }); }
+    const idx = m.aar.map((_, i) => i).filter(i => serier.some(s => s.vals[i] != null));
+    const data = idx.map(i => [m.aar[i], ...serier.map(s => celle(s.vals[i], m.decimaler))]);
+    const eneste = koder.filter(k => K[k]);
+    const titel = m.navn + (eneste.length === 1 ? `, ${K[eneste[0]].navn}` : '');
+    return { navn: titel, ark: [
+      figurArk(titel, `${m.enhed} · Kilde: ${m.kilde}`, ['År', ...serier.map(s => s.navn)], data,
+        { type: 'linje', kat: { c: 0, tal: true }, serier: serier.map((s, i) => ({ navn: s.navn, c: i + 1, farve: s.farve })), dec: m.decimaler }),
+      alleArkMaal(m), omArk(m.navn, maalFelter(m))] };
+  }
+  function wbOpd(key, kode) {
+    const o = D.opdelinger[key], rk = o.v[kode] || [], tot = o.stak !== 'andel';
+    const idx = o.aar.map((_, i) => i).filter(i => rk[i]);
+    const hoved = ['År', ...o.dele, ...(tot ? [o.total] : [])];
+    const data = idx.map(i => [o.aar[i], ...rk[i].map(v => celle(v, o.decimaler)), ...(tot ? [celle(sumAf(rk[i]), o.decimaler)] : [])]);
+    const serier = o.dele.map((d, i) => ({ navn: d, c: i + 1, farve: HEX[i] }));
+    const diag = opdVis(key) === 'linjer' ? { type: 'linje', kat: { c: 0, tal: true }, serier, dec: o.decimaler }
+      : { type: 'stablet', kat: { c: 0, tal: true }, serier, dec: o.decimaler, ...(o.stak === 'netto' ? { total: { navn: o.total, c: o.dele.length + 1, farve: HEX_INK } } : {}), ...(o.stak === 'andel' ? { min: 0, max: 100 } : {}) };
+    const titel = `${o.navn}, ${K[kode] ? K[kode].navn : 'Hele landet'}`;
+    return { navn: titel, ark: [
+      figurArk(titel, `${o.enhed} · Kilde: ${o.kilde}`, hoved, data, { ...diag, bred: 12 }, { bredder: [8, ...hoved.slice(1).map(() => 17)] }),
+      alleArkLang(o.aar, o.dele, k => o.v[k], o.decimaler, tot),
+      omArk(o.navn, [['Figur', o.navn], ['Enhed', o.enhed], ['Kilde', o.kilde], ['År', aarTxt(o.aar)], ['Dele', o.dele.join(', ')], ['Forklaring', infoTekst(key)],
+        ['Regionstal', OPD_REGION[key] === 'sum' ? REGTXT.sum : REGTXT.dst]])] };
+  }
+  function wbFordelt(titelFig, kode, S, enhed, kilde, info, hovedNavn, filtrer) {
+    // S: { aar, grupper, v } med v[kode] = [[...] pr. år]; figuren viser seneste år for området og hele landet
+    const li = sidsteIdx(S.v[kode]), a = S.v[kode][li], l = (S.v['000'] || [])[li], aar = S.aar[li], navn = K[kode].navn;
+    let idx = S.grupper.map((_, i) => i);
+    if (filtrer) idx = filtrer(idx, a, l || []);
+    const data = idx.map(i => [S.grupper[i], celle(a[i], 1), l ? celle(l[i], 1) : null]);
+    const titel = `${titelFig} ${aar}, ${navn}`;
+    return { navn: titel, ark: [
+      figurArk(titel, `${enhed} · Kilde: ${kilde}`, [hovedNavn, navn, 'Hele landet'], data,
+        { type: 'vandret', kat: { c: 0, tal: false }, serier: [{ navn, c: 1, farve: HEX[0] }, { navn: 'Hele landet', c: 2, farve: HEX_REF }], dec: 1, omvendt: true, skip: 1, hoej: Math.max(16, idx.length * 2 + 4) },
+        { bredder: [44, 16, 16] }),
+      alleArkLang(S.aar, S.grupper, k => S.v[k], 1, false),
+      omArk(titelFig, [['Figur', titelFig], ['Enhed', enhed], ['Kilde', kilde], ['År', S.aar.join(', ')], ['Forklaring', infoTekst(info)]])] };
+  }
+  const wbErhverv = kode => wbFordelt('Hvor arbejder borgerne?', kode, D.erhverv, 'pct. af de beskæftigede med bopæl i området', 'DST RAS301', '_erhverv', 'Branche');
+  const wbValg = kode => wbFordelt('Kommunalvalget', kode, { aar: D.valg.aar, grupper: D.valg.partier, v: D.valg.v }, 'pct. af de gyldige stemmer', 'DST KVRES', '_valg', 'Parti',
+    (idx, a, l) => idx.filter(i => a[i] > 0 || (l[i] || 0) >= 1).sort((x, y) => a[y] - a[x]));
+  function wbUdg(kode) {
+    const U = D.udgiftsfordeling, navne = ['Byudvikling, miljø og forsyning', ...D.hovedkonti.slice(2)];
+    const flet = v => v ? [v[0] + v[1], ...v.slice(2)] : null;
+    const aar = [...new Set(Object.values(U).flatMap(d => Object.keys(d)))].sort();
+    const fd = fordeling(kode), fl = fordeling('000');
+    const data = [[K[kode].navn, ...fd.vals.map(v => celle(v, 0)), celle(sumAf(fd.vals), 0)], ...(fl ? [['Hele landet', ...fl.vals.map(v => celle(v, 0)), celle(sumAf(fl.vals), 0)]] : [])];
+    const titel = `Hvad går driftsudgifterne til? ${fd.aar}, ${K[kode].navn}`;
+    return { navn: titel, ark: [
+      figurArk(titel, 'kr. pr. indbygger · Kilde: DST REGK31 (regnskab)', ['Område', ...navne, 'I alt'], data,
+        { type: 'vandretStablet', kat: { c: 0, tal: false }, serier: navne.map((n, i) => ({ navn: n, c: i + 1, farve: HEX[i] })), dec: 0, omvendt: true, bred: 12, hoej: 14 },
+        { bredder: [22, ...navne.map(() => 18), 12] }),
+      alleArkLang(aar.map(Number), navne, k => U[k] ? aar.map(a => flet(U[k][a])) : null, 0, true),
+      omArk('Hvad går driftsudgifterne til?', [['Figur', 'Nettodriftsudgifter pr. indbygger efter hovedområde'], ['Enhed', 'kr. pr. indbygger, løbende priser'], ['Kilde', 'DST REGK31 (regnskab)'], ['År', aarTxt(aar)], ['Forklaring', infoTekst('_udgifter')], ['Regionstal', REGTXT.sum]])] };
+  }
+  const LYS = { c0: '#cce3fd', c1: '#9dc8f7', c2: '#519ced', c3: '#2370cd', c4: '#0e3d7e', dn2: '#c62f30', dn1: '#f4a3a3', d0: '#efefef', dp1: '#84b9f3', dp2: '#1757ac', cna: '#e9e9e9' };
+  async function kortPNG(svg, titel, legend, kilde) {
+    try {
+      const vb = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+      const W = 760, kh = Math.round(W * vb[3] / vb[2]), sw = (0.6 * vb[2] / W).toFixed(3);
+      const klon = svg.cloneNode(true);
+      klon.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); klon.setAttribute('width', W); klon.setAttribute('height', kh);
+      klon.querySelectorAll('path').forEach(p => {
+        const c = [...p.classList].find(x => LYS[x]);
+        p.setAttribute('fill', LYS[c] || LYS.cna); p.setAttribute('stroke', '#ffffff'); p.setAttribute('stroke-width', sw);
+        ['class', 'tabindex', 'aria-label', 'data-k', 'vector-effect'].forEach(x => p.removeAttribute(x));
+      });
+      klon.querySelectorAll('rect').forEach(r => { r.setAttribute('fill', 'none'); r.setAttribute('stroke', '#c2c2c2'); r.setAttribute('stroke-width', sw); r.removeAttribute('class'); });
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(klon)], { type: 'image/svg+xml' }));
+      const img = new Image(); img.src = url; await img.decode();
+      const pad = 16, lh = 22, maal = document.createElement('canvas').getContext('2d');
+      maal.font = '14px Inter, Arial, sans-serif';
+      const raekker = []; let x = pad, r = [];
+      legend.forEach(([c, t]) => { const w = 20 + maal.measureText(t).width + 18; if (x + w > W - pad && r.length) { raekker.push(r); r = []; x = pad; } r.push([c, t, x]); x += w; });
+      if (r.length) raekker.push(r);
+      const H = 44 + kh + 12 + raekker.length * lh + 26, skala = 2;
+      const cv = document.createElement('canvas'); cv.width = W * skala; cv.height = H * skala;
+      const ctx = cv.getContext('2d'); ctx.scale(skala, skala);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#191919'; ctx.font = 'bold 18px Archivo, Inter, Arial, sans-serif'; ctx.fillText(titel, pad, 28);
+      ctx.drawImage(img, 0, 44, W, kh);
+      ctx.font = '14px Inter, Arial, sans-serif';
+      raekker.forEach((rr, j) => rr.forEach(([c, t, x0]) => { const y = 44 + kh + 12 + j * lh; ctx.fillStyle = LYS[c] || LYS.cna; ctx.fillRect(x0, y, 14, 14); ctx.fillStyle = '#404040'; ctx.fillText(t, x0 + 20, y + 12); }));
+      ctx.fillStyle = '#5f5f5f'; ctx.font = '12px Inter, Arial, sans-serif'; ctx.fillText(kilde, pad, H - 9);
+      URL.revokeObjectURL(url);
+      const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+      return blob ? { data: new Uint8Array(await blob.arrayBuffer()), b: W, h: H, beskrivelse: titel } : null;
+    } catch (e) { console.warn('Kortet kunne ikke gemmes som billede', e); return null; }
+  }
+  async function wbRang(m, aar, reg, medKort) {
+    const koder = reg ? REGK : KODER;
+    const vs = vaerdier(m, aar, koder).sort((a, b) => b[1] - a[1]);
+    const land = refVal(m, aar, koder), landNavn = m.v['000'] ? 'Hele landet' : reg ? 'Medianregion' : 'Mediankommune';
+    const data = vs.map(([k, v], i) => [i + 1, K[k].navn, k, celle(v, m.decimaler)]);
+    const titel = `${m.navn}, ${reg ? 'regioner' : 'kommuner'}, ${aar}`;
+    const under = `${m.enhed} · ${landNavn}: ${fmt(land, m)} · Kilde: ${m.kilde}`;
+    let billede = null;
+    if (medKort) {
+      const svg = $(reg ? '#rgkort svg' : '#kort svg');
+      if (svg) {
+        const kl = klasser(m, aar, koder);
+        billede = await kortPNG(svg, titel, kl.legend, `Kilde: ${m.kilde} · Kommuneblik`);
+        if (billede) billede.fra = [5, 3];
+      }
+    }
+    const hoej = reg ? 16 : Math.round(vs.length * 0.85) + 4;
+    const kol0 = billede ? 5 + Math.ceil(billede.b / 64) + 1 : 5;
+    return { navn: titel, ark: [
+      figurArk(titel, under, ['Nr.', reg ? 'Region' : 'Kommune', 'Kode', String(aar)], data,
+        { type: 'vandret', kat: { c: 1, tal: false }, serier: [{ navn: String(aar), c: 3, farve: HEX[0] }], dec: m.decimaler, omvendt: true, skip: 1, fra: [kol0, 3], til: [kol0 + 9, 3 + hoej] },
+        { bredder: [6, 22, 7, 13], billede }),
+      alleArkMaal(m), omArk(m.navn, maalFelter(m))] };
+  }
+  async function bygWb(spec) {
+    const [type, a, b, c] = spec.split(':');
+    if (type === 'linje') return wbLinje(a, b.split('.'), c);
+    if (type === 'opd') return wbOpd(a, b);
+    if (type === 'erhverv') return wbErhverv(a);
+    if (type === 'valg') return wbValg(a);
+    if (type === 'udg') return wbUdg(a);
+    if (type === 'kort') {
+      const reg = a === 'regioner', key = reg ? state.regMaal : state.kortMaal, m = D.maal[key]; m.key = key;
+      return wbRang(m, +$(reg ? '#rgaar' : '#kaar').value || sidsteAar(m, reg ? REGK : KODER), reg, true);
+    }
+    if (type === 'rang') {
+      const reg = state.rangNiveau === 'regioner', m = D.maal[state.rangMaal]; m.key = state.rangMaal;
+      return wbRang(m, +$('#raar').value || sidsteAar(m, reg ? REGK : KODER), reg, false);
+    }
+    throw new Error('Ukendt figur: ' + spec);
+  }
+  // æ, ø og å skrives om, fordi nogle browsere ellers ignorerer filnavnet og gemmer filen som "download"
+  const OMSKRIV = { æ: 'ae', ø: 'oe', å: 'aa', Æ: 'Ae', Ø: 'Oe', Å: 'Aa', '–': '-', '—': '-' };
+  const filnavn = s => `Kommuneblik - ${s}`.replace(/[æøåÆØÅ–—]/g, c => OMSKRIV[c]).normalize('NFKD').replace(/[^\x20-\x7e]/g, '')
+    .replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) + '.xlsx';
+  document.addEventListener('click', async e => {
+    const knap = e.target.closest('[data-dl]'); if (!knap) return;
+    e.preventDefault();
+    if (knap.getAttribute('aria-busy') === 'true') return;
+    const tekst = knap.querySelector('.t'), gl = tekst ? tekst.textContent : '', titel = knap.title;
+    knap.setAttribute('aria-busy', 'true'); knap.classList.remove('fejl'); if (tekst) tekst.textContent = 'Henter …';
+    try {
+      const wb = await bygWb(knap.dataset.dl);
+      const blob = await window.KBExcel.lavXlsx(wb.ark);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = filnavn(wb.navn);
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      if (tekst) tekst.textContent = gl;
+    } catch (err) {
+      console.error(err);
+      knap.classList.add('fejl'); knap.title = 'Filen kunne ikke laves. Prøv igen.';
+      if (tekst) tekst.textContent = 'Fejl – prøv igen';
+      setTimeout(() => { knap.classList.remove('fejl'); knap.title = titel; if (tekst) tekst.textContent = gl; }, 5000);
+    } finally { knap.removeAttribute('aria-busy'); }
+  });
 
   /* ---------- visninger ---------- */
   const main = $('#main');
@@ -428,6 +645,7 @@
             <label for="kmaal">Vis på kortet<select id="kmaal">${KATEGORIER.map(c => `<optgroup label="${c}">${liste.filter(k => D.maal[k].kategori === c).map(k => `<option value="${k}">${esc(D.maal[k].navn)}</option>`).join('')}</optgroup>`).join('')}</select></label>
             <label for="kaar">År<select id="kaar"></select></label>
             <span id="kinfo"></span>
+            ${dlTxt('kort:kommuner', 'kortet')}
           </div>
           <div class="mapbox" id="kort"></div>
           <div class="legend" id="klegend"></div>
@@ -502,7 +720,7 @@
     const knap = (v, t) => `<button type="button" data-opdvis="${v}" aria-pressed="${vis === v}">${t}</button>`;
     const rows = o.aar.map((a, i) => rk[i] ? `<tr><td>${a}</td>${rk[i].map(x => `<td class="num">${esc(fmt(x, m))}</td>`).join('')}${tot ? `<td class="num"><b>${esc(fmt(sumAf(rk[i]), m))}</b></td>` : ''}</tr>` : '').join('');
     return `<div class="chart opd" data-opd="${key}" data-kode="${kode}">
-      <div class="chead"><h3>${esc(o.navn)}${ib(key)}</h3><div class="segknap" role="group" aria-label="Vis figuren som">${knap('soejler', 'Stablede søjler')}${knap('linjer', 'Linjer')}</div></div>
+      <div class="chead"><h3>${esc(o.navn)}${ib(key)}${dlKnap(`opd:${key}:${kode}`, o.navn)}</h3><div class="segknap" role="group" aria-label="Vis figuren som">${knap('soejler', 'Stablede søjler')}${knap('linjer', 'Linjer')}</div></div>
       <p class="sub">${sub}</p>${legend}<div class="fig" id="o-${key}"></div>
       <details class="tbl"><summary>Vis tallene</summary><div class="scroll"><table><thead><tr><th>År</th>${o.dele.map(d => `<th class="num">${esc(d)}</th>`).join('')}${tot ? `<th class="num">${esc(o.total)}</th>` : ''}</tr></thead><tbody>${rows}</tbody></table></div></details></div>`;
   }
@@ -627,9 +845,9 @@
         const serier = serierFor(m, x);
         const [a, v] = seneste(m, kode); const rv = a ? refVal(m, a, koder) : null;
         const s = a ? `${esc(k.navn)}: <b>${esc(fmt(v, m))}</b> i ${a}${!SUM.has(x) && rv != null ? ` · ${esc(serier[1].navn.toLowerCase())}: ${esc(fmt(rv, m))}` : ''}` : 'Ingen tal for området.';
-        return chartCard('f-' + x, m, m.navn, s, serier);
+        return chartCard('f-' + x, m, m.navn, s, serier, `linje:${x}:${kode}:${reg ? 'r' : 'k'}`);
       }).join('');
-      const seg = c === 'Økonomi' && fd ? `<div class="chart" style="grid-column:1/-1"><h3>Hvad går driftsudgifterne til? ${esc(fd.aar)}${ib('_udgifter')}</h3><p class="sub">Nettodriftsudgifter pr. indbygger fordelt på hovedområder, ${esc(k.navn)}${reg ? ' (kommunerne i regionen)' : ''} og hele landet.</p>${segHTML(k.navn, fd)}${fl ? segHTML('Hele landet', fl) : ''}<div class="legend">${fd.navne.map((n, i) => `<span><i style="background:${SERIE[i]}"></i>${esc(n)}</span>`).join('')}</div><details class="tbl"><summary>Vis tallene</summary><div class="scroll"><table><thead><tr><th>Område</th><th class="num">${esc(k.navn)}</th><th class="num">Hele landet</th></tr></thead><tbody>${fd.navne.map((n, i) => `<tr><td>${esc(n)}</td><td class="num">${esc(nf(0).format(fd.vals[i]))} kr.</td><td class="num">${fl ? esc(nf(0).format(fl.vals[i])) + ' kr.' : '–'}</td></tr>`).join('')}</tbody></table></div></details></div>` : (c === 'Erhverv' ? erhvervHTML(kode) : c === 'Fritid og samfund' ? valgHTML(kode) : '');
+      const seg = c === 'Økonomi' && fd ? `<div class="chart" style="grid-column:1/-1"><h3>Hvad går driftsudgifterne til? ${esc(fd.aar)}${ib('_udgifter')}${dlKnap(`udg:${kode}`, 'udgiftsfordelingen')}</h3><p class="sub">Nettodriftsudgifter pr. indbygger fordelt på hovedområder, ${esc(k.navn)}${reg ? ' (kommunerne i regionen)' : ''} og hele landet.</p>${segHTML(k.navn, fd)}${fl ? segHTML('Hele landet', fl) : ''}<div class="legend">${fd.navne.map((n, i) => `<span><i style="background:${SERIE[i]}"></i>${esc(n)}</span>`).join('')}</div><details class="tbl"><summary>Vis tallene</summary><div class="scroll"><table><thead><tr><th>Område</th><th class="num">${esc(k.navn)}</th><th class="num">Hele landet</th></tr></thead><tbody>${fd.navne.map((n, i) => `<tr><td>${esc(n)}</td><td class="num">${esc(nf(0).format(fd.vals[i]))} kr.</td><td class="num">${fl ? esc(nf(0).format(fl.vals[i])) + ' kr.' : '–'}</td></tr>`).join('')}</tbody></table></div></details></div>` : (c === 'Erhverv' ? erhvervHTML(kode) : c === 'Fritid og samfund' ? valgHTML(kode) : '');
       const note = reg && c === 'Økonomi' ? '<p class="small muted">Tallene gælder kommunerne i regionen lagt sammen. Regionsrådets egen økonomi er ikke med.</p>' : '';
       return `<section class="band" id="kat-${KATEGORIER.indexOf(c)}"><div class="wrap"><h2 style="font-size:28px">${c}</h2>${note}<div class="grid2">${opd.map(o => opdelingCard(o, kode)).join('')}${kort}${seg}</div></div></section>`;
     }).join('');
@@ -680,6 +898,7 @@
             <label for="rgmaal">Vis på kortet<select id="rgmaal">${KATEGORIER.map(c => { const ks = liste.filter(k => D.maal[k].kategori === c); return ks.length ? `<optgroup label="${c}">${ks.map(k => `<option value="${k}">${esc(D.maal[k].navn)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
             <label for="rgaar">År<select id="rgaar"></select></label>
             <span id="rginfo"></span>
+            ${dlTxt('kort:regioner', 'kortet')}
           </div>
           <div class="mapbox regmode" id="rgkort"></div>
           <div class="legend" id="rglegend"></div>
@@ -735,7 +954,7 @@
         const ks = maalListe().filter(x => D.maal[x].kategori === c && D.maal[x].aar.length > 1 && !UDENKURVE.has(x)); if (!ks.length) return '';
         return `<section class="band" id="kat-${KATEGORIER.indexOf(c)}"><div class="wrap"><h2 style="font-size:28px">${c}</h2><div class="grid2">${ks.map(x => {
           const m = D.maal[x]; const s = serierFor(m); if (!SUM.has(x)) { const rf = ref(m); s.push({ navn: rf.navn, farve: 'var(--ref)', vals: rf.vals }); }
-          return chartCard('s-' + x, m, m.navn, esc(m.beskrivelse || m.kilde), s);
+          return chartCard('s-' + x, m, m.navn, esc(m.beskrivelse || m.kilde), s, `linje:${x}:${state.sml.slice(0, 3).map(c => K[c] ? c : '').join('.')}:k`);
         }).join('')}</div></div></section>`;
       }).join('')}`;
     [0, 1, 2].forEach(i => $('#sml' + i).addEventListener('change', e => { state.sml[i] = e.target.value; state.sml = state.sml.slice(0, 3); store.set('sml', state.sml); sammenlign(); }));
@@ -767,6 +986,7 @@
         <label for="rmaal">Mål<select id="rmaal">${KATEGORIER.map(c => `<optgroup label="${c}">${liste.filter(k => D.maal[k].kategori === c).map(k => `<option value="${k}" ${k === state.rangMaal ? 'selected' : ''}>${esc(D.maal[k].navn)}</option>`).join('')}</optgroup>`).join('')}</select></label>
         <label for="raar">År<select id="raar">${aarListe.slice().reverse().map(a => `<option ${a === aar ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
         ${ibTxt(state.rangMaal)}
+        ${dlTxt('rang', 'ranglisten')}
       </div>
       <p class="muted small">${esc(m.beskrivelse || '')} Kilde: ${esc(m.kilde)}. ${regNiv ? `Stregen viser ${m.v['000'] ? 'hele landet' : 'medianregionen'} (${esc(fmt(med, m))}).` : `Medianen er ${esc(fmt(med, m))} (den mørke streg).`}${egen ? ` ${esc(K[egenKode].navn)} er nr. ${egen[0]} af ${egen[1]} og er fremhævet.` : ''}</p>
       <div class="rows">${vs.map((x, i) => rowHTML(m, x[0], x[1], i + 1, lo, hi, med, x[0] === egenKode)).join('')}</div>
@@ -826,7 +1046,7 @@
       ${Object.entries(D.opdelinger).map(([x, o]) => `<tr><td>${esc(o.navn)}${ib(x)}</td><td>${esc(o.kategori)}</td><td class="num">${o.aar[0]}–${o.aar[o.aar.length - 1]}</td><td>${esc(o.kilde)}</td><td class="small">${esc(o.dele.join(', '))}</td></tr>`).join('')}
       </tbody></table></div>
       <h3 style="margin-top:24px">Hvad er nyt</h3>
-      <ul><li>De fem regioner med tal fra de samme tabeller: egen side, profil for hver region, sammenligning og rangliste.</li><li>Opdelte figurer som stablede søjler eller linjer: befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og udgifter.</li><li>Infotegn ved alle tal og figurer, der forklarer, hvad målet dækker over.</li><li>Budgetaftaler 2027 for ${Object.keys(D.budget2027).length} kommuner med prioriteter, besparelser, finansiering og skat.</li><li>Kort over alle kommuner med valgfrit mål og zoom på hovedstaden.</li><li>Erhverv: hvor borgerne arbejder, fordelt på 10 brancher.</li><li>Kommunale nøgletal: udgifter pr. ældre, pr. elev, pr. 0-10-årig, gæld og service.</li><li>Nye emner fra Danmarks Statistik: befolkningsfremskrivning til 2050, arealdække, pendling, offentligt forsørgede, arbejdspladser, nye firmaer, lavindkomst og ulighed, klassestørrelse, anbragte børn, ældrepleje, anmeldte forbrydelser, boliger, biler og elbiler, idræt, folkekirken og kommunalvalg.</li><li>Sammenligning af op til tre kommuner og ranglister for alle mål.</li></ul>
+      <ul><li>Hent som Excel: alle figurer og kort kan hentes med tallene for hele landet, de fem regioner og alle 98 kommuner i alle år, og med figuren tegnet som et rigtigt Excel-diagram ud fra tallene i arket.</li><li>De fem regioner med tal fra de samme tabeller: egen side, profil for hver region, sammenligning og rangliste.</li><li>Opdelte figurer som stablede søjler eller linjer: befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og udgifter.</li><li>Infotegn ved alle tal og figurer, der forklarer, hvad målet dækker over.</li><li>Budgetaftaler 2027 for ${Object.keys(D.budget2027).length} kommuner med prioriteter, besparelser, finansiering og skat.</li><li>Kort over alle kommuner med valgfrit mål og zoom på hovedstaden.</li><li>Erhverv: hvor borgerne arbejder, fordelt på 10 brancher.</li><li>Kommunale nøgletal: udgifter pr. ældre, pr. elev, pr. 0-10-årig, gæld og service.</li><li>Nye emner fra Danmarks Statistik: befolkningsfremskrivning til 2050, arealdække, pendling, offentligt forsørgede, arbejdspladser, nye firmaer, lavindkomst og ulighed, klassestørrelse, anbragte børn, ældrepleje, anmeldte forbrydelser, boliger, biler og elbiler, idræt, folkekirken og kommunalvalg.</li><li>Sammenligning af op til tre kommuner og ranglister for alle mål.</li></ul>
     </div></section>`;
   }
 
