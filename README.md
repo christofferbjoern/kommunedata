@@ -54,6 +54,8 @@ Workflowet bygger `data.json` igen efter hver DST-opdatering.
 
 Prøv siden lokalt med `python -m http.server -d site` og åbn http://localhost:8000.
 
+**GitHub Pages:** Workflowet `hjemmeside.yml` lægger `site/` ud på https://christofferbjoern.github.io/kommunedata/, når noget i `site/` ændres, og efter hver dataopdatering. Det kræver én gang, at *Settings > Pages > Source* står på *GitHub Actions*.
+
 **Netlify:** Opret et nyt site fra dette repo. `netlify.toml` sætter publiceringsmappen til `site`, så der skal ikke angives byggekommando.
 
 ## Automatisk opdatering
