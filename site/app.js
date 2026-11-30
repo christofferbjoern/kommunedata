@@ -37,7 +37,9 @@
   const KATEGORIER = ['Befolkning', 'Geografi', 'Beskæftigelse', 'Erhverv', 'Indkomst', 'Uddannelse', 'Økonomi', 'Kommunale nøgletal',
     'Børn og ældre', 'Tryghed', 'Bolig og transport', 'Fritid og samfund'];
   const NOEGLE = ['bef', 'vaekst', 'taethed', 'beskfrek', 'ledighed', 'erhvervsindk', 'videregaaende', 'skattepct', 'driftpr'];
-  const SERIE = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)'];
+  // figurfarverne a-J: en figur med n farver bruger de første n
+  const SERIE = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)', 'var(--s7)', 'var(--s8)', 'var(--s9)', 'var(--s10)'];
+  const LYSFARVE = new Set([1, 2, 4, 6, 8, 9]); // b, c, e, g, I og J er lyse: mørk tekst ovenpå
 
   const NF = {};
   const nf = d => NF[d] || (NF[d] = new Intl.NumberFormat('da-DK', { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -358,7 +360,7 @@
     const tot = fd.vals.reduce((a, b) => a + Math.max(0, b), 0);
     const blocks = fd.vals.map((v, i) => {
       const p = Math.max(0, v) / tot * 100; if (p <= 0) return '';
-      return `<div class="${i === 3 ? 'dk' : ''}" style="flex:${p} 1 0;background:${SERIE[i]}" title="${esc(fd.navne[i])}: ${esc(nf(0).format(v))} kr.">${p >= 9 ? nf(0).format(p) + '%' : ''}</div>`;
+      return `<div class="${LYSFARVE.has(i) ? 'dk' : ''}" style="flex:${p} 1 0;background:${SERIE[i]}" title="${esc(fd.navne[i])}: ${esc(nf(0).format(v))} kr.">${p >= 9 ? nf(0).format(p) + '%' : ''}</div>`;
     }).join('');
     return `<div class="seglab">${esc(titel)} · ${esc(nf(0).format(tot))} kr. pr. indbygger</div><div class="seg" role="img" aria-label="${esc(titel)}">${blocks}</div>`;
   }
@@ -400,7 +402,7 @@
   }
 
   /* ---------- hent som Excel (tal + et rigtigt Excel-diagram, se excel.js) ---------- */
-  const HEX = ['257DE0', 'F47230', '00B894', 'F2A600', 'EE7FAC', '008A17'], HEX_REF = '8A8A8A', HEX_INK = '191919';
+  const HEX = ['3B5463', 'ED5E66', '3DAFD8', '008569', '85909A', 'B43877', 'B3E8CA', 'C00000', 'B09400', 'FAE549'], HEX_INK = '191919';
   const DL_IKON = '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const dlKnap = (spec, navn) => `<button type="button" class="ib dlb" data-dl="${esc(spec)}" aria-label="Hent ${esc(navn)} som Excel-ark" title="Hent tallene og figuren som Excel-ark">${DL_IKON}</button>`;
   const dlTxt = (spec, navn) => `<button type="button" class="ib-txt" data-dl="${esc(spec)}" aria-label="Hent ${esc(navn)} som Excel-ark"><span class="ib dlb" aria-hidden="true">${DL_IKON}</span><span class="t">Hent som Excel</span></button>`;
@@ -457,7 +459,7 @@
   function wbLinje(key, koder, refType) {
     const m = D.maal[key]; m.key = key;
     const serier = koder.map((k, i) => K[k] ? { navn: K[k].navn, vals: m.v[k] || [], farve: HEX[i] } : null).filter(Boolean);
-    if (!SUM.has(key)) { const rf = ref(m, refType === 'r' ? REGK : KODER); serier.push({ navn: rf.navn, vals: rf.vals, farve: HEX_REF }); }
+    if (!SUM.has(key)) { const rf = ref(m, refType === 'r' ? REGK : KODER); serier.push({ navn: rf.navn, vals: rf.vals, farve: HEX[koder.length] }); }
     const idx = m.aar.map((_, i) => i).filter(i => serier.some(s => s.vals[i] != null));
     const data = idx.map(i => [m.aar[i], ...serier.map(s => celle(s.vals[i], m.decimaler))]);
     const eneste = koder.filter(k => K[k]);
@@ -491,7 +493,7 @@
     const titel = `${titelFig} ${aar}, ${navn}`;
     return { navn: titel, ark: [
       figurArk(titel, `${enhed} · Kilde: ${kilde}`, [hovedNavn, navn, 'Hele landet'], data,
-        { type: 'vandret', kat: { c: 0, tal: false }, serier: [{ navn, c: 1, farve: HEX[0] }, { navn: 'Hele landet', c: 2, farve: HEX_REF }], dec: 1, omvendt: true, skip: 1, hoej: Math.max(16, idx.length * 2 + 4) },
+        { type: 'vandret', kat: { c: 0, tal: false }, serier: [{ navn, c: 1, farve: HEX[0] }, { navn: 'Hele landet', c: 2, farve: HEX[1] }], dec: 1, omvendt: true, skip: 1, hoej: Math.max(16, idx.length * 2 + 4) },
         { bredder: [44, 16, 16] }),
       alleArkLang(S.aar, S.grupper, k => S.v[k], 1, false),
       omArk(titelFig, [['Figur', titelFig], ['Enhed', enhed], ['Kilde', kilde], ['År', S.aar.join(', ')], ['Forklaring', infoTekst(info)]])] };
@@ -513,7 +515,7 @@
       alleArkLang(aar.map(Number), navne, k => U[k] ? aar.map(a => flet(U[k][a])) : null, 0, true),
       omArk('Hvad går driftsudgifterne til?', [['Figur', 'Nettodriftsudgifter pr. indbygger efter hovedområde'], ['Enhed', 'kr. pr. indbygger, løbende priser'], ['Kilde', 'DST REGK31 (regnskab)'], ['År', aarTxt(aar)], ['Forklaring', infoTekst('_udgifter')], ['Regionstal', REGTXT.sum]])] };
   }
-  const LYS = { c0: '#cce3fd', c1: '#9dc8f7', c2: '#519ced', c3: '#2370cd', c4: '#0e3d7e', dn2: '#c62f30', dn1: '#f4a3a3', d0: '#efefef', dp1: '#84b9f3', dp2: '#1757ac', cna: '#e9e9e9' };
+  const LYS = { c0: '#daf3fe', c1: '#9cd8f1', c2: '#3dafd8', c3: '#2176a8', c4: '#0f3b78', dn2: '#c00000', dn1: '#f6c2c1', d0: '#efefef', dp1: '#9cd8f1', dp2: '#2176a8', cna: '#e9e9e9' };
   async function kortPNG(svg, titel, legend, kilde) {
     try {
       const vb = svg.getAttribute('viewBox').split(/\s+/).map(Number);
@@ -834,7 +836,7 @@
     const kurver = c => maalListe().filter(x => D.maal[x].kategori === c && D.maal[x].aar.length > 1 && !UDENKURVE.has(x) && (!reg || D.maal[x].v[kode]));
     const serierFor = (m, x) => {
       const s = [{ navn: k.navn, farve: SERIE[0], vals: m.v[kode] || m.aar.map(() => null) }];
-      if (!SUM.has(x)) { const rf = ref(m, koder); s.push({ navn: rf.navn, farve: 'var(--ref)', vals: rf.vals }); }
+      if (!SUM.has(x)) { const rf = ref(m, koder); s.push({ navn: rf.navn, farve: SERIE[s.length], vals: rf.vals }); }
       return s;
     };
     const kat = KATEGORIER.map(c => {
@@ -945,7 +947,7 @@
     main.innerHTML = `
       <section class="band"><div class="wrap">
         <h2>Sammenlign op til tre kommuner eller regioner</h2>
-        <p class="muted">Hele landet, eller mediankommunen hvor der ikke er et landstal, vises med gråt. Kurverne viser alle år, vi har tal for.</p>
+        <p class="muted">Hele landet, eller mediankommunen hvor der ikke er et landstal, vises som fjerde kurve. Kurverne viser alle år, vi har tal for.</p>
         <div class="filters">${[0, 1, 2].map(i => `<label for="sml${i}"><span><i style="display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px;background:${SERIE[i]}"></i>Kommune ${i + 1}</span><select id="sml${i}">${opt(state.sml[i])}</select></label>`).join('')}</div>
         ${tabel}
       </div></section>
@@ -953,14 +955,14 @@
       ${KATEGORIER.map(c => {
         const ks = maalListe().filter(x => D.maal[x].kategori === c && D.maal[x].aar.length > 1 && !UDENKURVE.has(x)); if (!ks.length) return '';
         return `<section class="band" id="kat-${KATEGORIER.indexOf(c)}"><div class="wrap"><h2 style="font-size:28px">${c}</h2><div class="grid2">${ks.map(x => {
-          const m = D.maal[x]; const s = serierFor(m); if (!SUM.has(x)) { const rf = ref(m); s.push({ navn: rf.navn, farve: 'var(--ref)', vals: rf.vals }); }
-          return chartCard('s-' + x, m, m.navn, esc(m.beskrivelse || m.kilde), s, `linje:${x}:${state.sml.slice(0, 3).map(c => K[c] ? c : '').join('.')}:k`);
+          const m = D.maal[x]; const s = serierFor(m); if (!SUM.has(x)) { const rf = ref(m); s.push({ navn: rf.navn, farve: SERIE[3], vals: rf.vals }); }
+          return chartCard('s-' + x, m, m.navn, esc(m.beskrivelse || m.kilde), s, `linje:${x}:${[0, 1, 2].map(i => K[state.sml[i]] ? state.sml[i] : '').join('.')}:k`);
         }).join('')}</div></div></section>`;
       }).join('')}`;
     [0, 1, 2].forEach(i => $('#sml' + i).addEventListener('change', e => { state.sml[i] = e.target.value; state.sml = state.sml.slice(0, 3); store.set('sml', state.sml); sammenlign(); }));
     maalListe().forEach(x => {
       const fig = $('#s-' + x); if (!fig) return; const m = D.maal[x]; m.key = x;
-      const s = serierFor(m); if (!SUM.has(x)) { const rf = ref(m); s.push({ navn: rf.navn, farve: 'var(--ref)', vals: rf.vals }); }
+      const s = serierFor(m); if (!SUM.has(x)) { const rf = ref(m); s.push({ navn: rf.navn, farve: SERIE[3], vals: rf.vals }); }
       linje(fig, { aar: m.aar, serier: s, m });
     });
   }
