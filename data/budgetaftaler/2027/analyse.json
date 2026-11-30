@@ -162,25 +162,39 @@
   "kvalitet": "lav – udtrækket gav få detaljer"
  },
  "Bornholm": {
-  "budgetaar": "2027-2030",
-  "partier": [],
+  "budgetaar": "2027-2028 (toårigt forlig)",
+  "partier": [
+   "Venstre",
+   "Dansk Folkeparti",
+   "Socialdemokratiet",
+   "SF",
+   "Konservative",
+   "Kristendemokraterne"
+  ],
   "prioriteter": [
-   "Nyt børnehus (101 børneenheder): 10,0 mio. kr. i 2027",
-   "Veje og anlæg: 2,5 mio. kr. årligt 2027-28",
-   "Ny organisering i Center for Sundhed og Omsorg: 4,0 mio. kr. årligt"
+   "Nyt præfabrikeret børnehus på Nordlandet med 101 børneenheder",
+   "Alle Børns Bornholm: pulje på 2 mio. kr. til klub-, kultur- og fritidstilbud, først for 4.-6. klasse",
+   "Udvidelse af det specialiserede børne- og ungehjem på Sagavej; 614.000 kr. til støttede ophold hos plejefamilier",
+   "Flere midler til det specialiserede socialområde, specialundervisning og den offentlige trafik (BAT)",
+   "1 mio. kr. til hjemmepasning og ekstra iPads til elever med særlige behov",
+   "Beredskab: sikring af administrationsbygninger og plejecentre ved strømnedbrud",
+   "Kørselsordning til vederlagsfri fysioterapi genindføres",
+   "Kortere sagsbehandlingstid på lokalplaner og opgaver i forbindelse med Energiø Bornholm"
   ],
   "besparelser": [
-   "Afskaffelse af pulje til bedre bemanding på plejeboliger: 1,5 mio. kr.",
-   "Bortfald af direktørløn og overhead på Kærbygård: 2,1 mio. kr.",
-   "Lukning af folkebiblioteker undtagen Rønne og Nexø: 0,36 mio. kr."
+   "Lukning af biblioteksfilialer uden for Rønne og Nexø, herunder kombi-bibliotekerne på skolerne",
+   "Mindre vedligehold af C-veje i to år og nedjusteret vintertjeneste på B- og C-veje",
+   "Færre midler til erhvervsfremme; færre fysiske turistinformationer",
+   "Reduceret tilskud til aftenskoler, Filmstriben nedlægges, mindre naturpleje",
+   "Effektivisering af ejendoms- og havnedrift; mindre kantinedrift og rengøring"
   ],
   "finansiering": [
-   "Effektivisering: nettoændring 10,4 mio. kr. i 2027"
+   "Budget i balance via besparelser og strukturelle tilpasninger; udvalgene finder besparelser og opprioriteringer for 2028"
   ],
   "skat": "ikke nævnt",
-  "klima": "Energimærkning, robotplæneklipning, ændret bekæmpelse af rynket rose.",
-  "resume": "Dokumentet ligner et budgetforslag/forligsbilag med besparelser og nye investeringer. Partier fremgår ikke.",
-  "kvalitet": "usikker – filen kan være forslagsliste frem for aftaletekst"
+  "klima": "ikke nævnt",
+  "resume": "Seks partier indgik 4. september 2026 et toårigt forlig for 2027 og 2028. Det prioriterer velfærd, et nyt børnehus på Nordlandet og flere midler til det specialiserede område, men indeholder besparelser som lukning af biblioteksfilialer uden for Rønne og Nexø.",
+  "kvalitet": "Fuld forligstekst (kommunens offentliggjorte forligstekst)"
  },
  "Kolding": {
   "budgetaar": "2027-2030",
@@ -1404,12 +1418,13 @@
    "Besparelser og effektiviseringer for i alt 26 mio. kr."
   ],
   "finansiering": [
-   "omprioritering/effektivisering: 26 mio. kr."
+   "omprioritering/effektivisering: 26 mio. kr.",
+   "Vedtaget budget: nettodrift 3.684 mio. kr. og nettoanlæg 419,4 mio. kr. i 2027"
   ],
   "skat": "ikke nævnt",
   "klima": "Ikke nævnt på siden.",
   "resume": "Rødovre Kommune finder besparelser og effektiviseringer for 26 mio. kr., mens velfærdsbudgettet samtidig øges med over 80 mio. kr. Budgetaftalen prioriterer børn, unge, ældre, specialområdet og fællesskaber, trods højere udgifter til Ukraineindsatsen.",
-  "kvalitet": "Kilden er kommunens nyhedsside om aftalen, ikke selve aftaleteksten."
+  "kvalitet": "Kommunens nyhed om aftalen plus det vedtagne budget (budgetpublikationen indeholder ikke selve aftaleteksten)"
  },
  "Solrød": {
   "budgetaar": "2027-2030",
@@ -2396,7 +2411,7 @@
   "skat": "+0,5 procentpoint",
   "klima": "ikke nævnt",
   "resume": "Holstebro Byråd vedtog et toårigt budgetforlig med opbakning fra 26 af 27 medlemmer. Forliget indeholder en skattestigning på 0,5 procentpoint.",
-  "kvalitet": "Kun lokalavisens omtale; prioriteter og beløb mangler."
+  "kvalitet": "Kun lokalavisens omtale; detailbudgettet indeholder ikke aftaleteksten, så prioriteter og beløb mangler"
  },
  "Gribskov": {
   "budgetaar": "2027-2030",
@@ -2698,7 +2713,7 @@
   "skat": "ikke nævnt",
   "klima": "Klima- og kystsikring 3 mio. kr. årligt; drikkevandsbeskyttelse øges",
   "resume": "Alle otte partier står bag Stevns-aftalen, der fastholder serviceniveauet og skaber balance, men driften er ikke bæredygtig og kræver store besparelser fra 2028.",
-  "kvalitet": "Kommunens nyhedsside plus talbilag (resultatopgørelse); selve aftale-PDF ikke modtaget"
+  "kvalitet": "Kommunens nyhed er den offentliggjorte aftaletekst; der findes ingen separat aftale-PDF"
  },
  "Samsø": {
   "budgetaar": "2027",
@@ -2949,7 +2964,7 @@
   "kvalitet": "Aftaletekst (kort, 9 sider); detaljer læst delvist"
  },
  "Køge": {
-  "budgetaar": "2027-2030",
+  "budgetaar": "2027-2030 (toårigt forlig for 2027 og 2028)",
   "partier": [
    "Venstre",
    "Konservative",
@@ -2961,22 +2976,25 @@
    "Enhedslisten"
   ],
   "prioriteter": [
-   "Friholdelse af borgernære ydelser for børn, unge og ældre",
-   "Modernisering af skoler og hjemmeplejens fysiske rammer",
-   "Bevarelse af dagplejen; ingen skolelukninger og ingen institutionslukninger",
-   "8,5 mio. kr. i 2026 til trafikale forhold på Køge Marina",
-   "Toårigt budget giver ro"
+   "Modernisering af folkeskoler: 25 mio. kr. plus 15 mio. kr. til faglokaler",
+   "Modernisering af hjemmeplejens fysiske rammer: godt 16 mio. kr.",
+   "Nye plejehjemsboliger: oplæg om kommunalt plejehjem og friplejehjem; udfasning af de ældste plejeboliger",
+   "Ingen skolelukninger og ingen lukning af dagtilbud; dagplejen bevares",
+   "Køge Marina: 8,5 mio. kr. i 2026 til trafikale forhold og flytning af maritime foreninger",
+   "Skovrejsning: 4 mio. kr. i budgetperioden",
+   "Skolekapacitet i Køge By, bosteder på socialområdet og flere kommunale botilbud (§60-selskaber)",
+   "Undersøge gratis og anonymt samtaletilbud (Headspace) for 12-25-årige"
   ],
   "besparelser": [
-   "Besparelser for 65 mio. kr. i 2027 og 100 mio. kr. fra 2028 gennemført"
+   "Besparelser for 65 mio. kr. i 2027 og 100 mio. kr. fra 2028; de borgernære ydelser til børn, unge og ældre er i høj grad friholdt"
   ],
   "finansiering": [
-   "Besparelser (65 mio. kr. 2027, 100 mio. kr. fra 2028)"
+   "Besparelser (65 mio. kr. i 2027, 100 mio. kr. fra 2028); mindreforbrug skal tilgå kassen"
   ],
   "skat": "ikke nævnt",
-  "klima": "ikke nævnt",
-  "resume": "Køge skulle finde 65 mio. kr. i 2027 og 100 mio. kr. fra 2028. En enig kommunalbestyrelse (otte partier) fandt besparelserne og friholdt børn, unge og ældre.",
-  "kvalitet": "Pressemeddelelse (PM) plus talbilag; detaljer om de enkelte besparelser mangler"
+  "klima": "Skovrejsning: 4 mio. kr. i budgetperioden sammen med Naturstyrelsen",
+  "resume": "En enig kommunalbestyrelse (alle otte partier) indgik 9. september 2026 et toårigt budgetforlig. Køge finder besparelser for 65 mio. kr. i 2027 og 100 mio. kr. fra 2028, men undgår at lukke skoler og dagtilbud og investerer i modernisering af skoler, hjemmepleje og nye plejeboliger.",
+  "kvalitet": "Fuld aftaletekst (pressemeddelelse og 17 hensigtserklæringer)"
  },
  "Høje-Taastrup": {
   "budgetaar": "2027",
