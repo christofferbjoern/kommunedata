@@ -392,3 +392,12 @@ td.nw { white-space: nowrap; }
 .mkort blockquote { margin: 8px 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--rule); font-style: italic; }
 .tag.rel-høj { border-color: var(--ink); font-weight: 600; }
 .tag.rel-lav { color: var(--ink2); }
+
+/* redigerbare afsnit i one pageren */
+.notat .afs[contenteditable] { border-radius: 2px; outline: 1px dashed transparent; outline-offset: 3px; cursor: text; }
+.notat .afs[contenteditable]:hover { outline-color: #b5b5ae; }
+.notat .afs[contenteditable]:focus { outline: 2px solid #3DAFD8; }
+.notat .afs.rettet { box-shadow: -8px 0 0 -5px #B09400; }
+.opred { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.opred p { margin: 0; }
+@media print { .notat .afs[contenteditable] { outline: none !important; box-shadow: none !important; } }

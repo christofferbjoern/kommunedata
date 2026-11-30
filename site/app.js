@@ -1085,13 +1085,24 @@
     const tal = c.pp ? `${nf(m.decimaler || 1).format(Math.abs(c.d))}${pctEnhed(m) ? ' procentpoint' : ''}` : `${nf(1).format(Math.abs(c.d))} pct.`;
     return `, ${c.d > 0 ? 'en stigning' : 'et fald'} på ${tal} siden ${c.fra}`;
   }
-  function opSaetning(m, x, kode, basis) {
+  // Bindeord, så sætningerne i et afsnit hænger sammen: første sætning står alene, de midterste skifter mellem
+  // "Derudover"/"Desuden"/"Samtidig", og den sidste i et afsnit med mindst tre sætninger indledes med "Endelig".
+  function opBind(i, n) {
+    if (i === 0) return '';
+    if (n >= 3 && i === n - 1) return 'Endelig';
+    return ['Derudover', 'Desuden', 'Samtidig'][(i - 1) % 3];
+  }
+  function opSaetning(m, x, kode, basis, ctx = { i: 0, n: 1, forrigeAar: null }) {
     const [aar, v] = seneste(m, kode); if (aar == null) return '';
-    const r = opRang(m, kode, aar), rt = r ? ` (${r})` : '';
+    const bind = opBind(ctx.i, ctx.n);
+    if (x === 'bef' && ctx.i > 0) return `${erRegion(kode) ? 'Regionen' : 'Kommunen'} havde ${esc(fmt(v, m))} indbyggere 1. januar ${aar}${esc(opUdvikling(m, kode, aar))}.`;
+    const rt = '';  // placeringen blandt alle kommuner står ikke i notatet
     if (x === 'bef') return `${esc(opFuldtNavn(kode))} havde ${esc(fmt(v, m))} indbyggere 1. januar ${aar}${rt}${esc(opUdvikling(m, kode, aar))}.`;
     const bs = SUM.has(x) ? null : opBasis(m, kode, aar, basis), mod = bs && bs.v != null ? ` mod ${esc(fmt(bs.v, m))} ${esc(bs.tekst)}` : '';
-    if (x === 'frem_vaekst') return `Danmarks Statistik forventer, at befolkningen ændrer sig med ${esc(fmt(v, m))} frem mod ${aar}${mod}${rt}.`;
-    return `I ${aar} var ${esc(opNavn(m))} ${esc(fmt(v, m))}${mod}${rt}${esc(opUdvikling(m, kode, aar))}.`;
+    if (x === 'frem_vaekst') return `${bind ? bind + ' forventer' : 'Danmarks Statistik forventer'}${bind ? ' Danmarks Statistik' : ''}, at befolkningen ændrer sig med ${esc(fmt(v, m))} frem mod ${aar}${mod}${rt}.`;
+    const tid = ctx.forrigeAar === aar ? 'samme år' : `i ${aar}`;
+    if (!bind) return `${opStort(tid)} var ${esc(opNavn(m))} ${esc(fmt(v, m))}${mod}${rt}${esc(opUdvikling(m, kode, aar))}.`;
+    return `${bind} var ${esc(opNavn(m))} ${tid} ${esc(fmt(v, m))}${mod}${rt}${esc(opUdvikling(m, kode, aar))}.`;
   }
 
   const OP_UDEN = new Set([...SUM, 'budgetdriftpr']);  // størrelser og dubletter giver ikke mening som "skiller sig ud"
@@ -1200,6 +1211,8 @@
             <label class="opbasis" for="opfig1">Figur 2<select id="opfig1" data-i="1"></select></label>
           </fieldset>
           <div class="opknap"><button type="button" id="opprint">Udskriv eller gem som PDF</button><button type="button" id="opkopi">Kopiér teksten</button></div>
+          <p class="small muted">Klik i notatet for at rette teksten. Rettelserne gemmes i din browser.</p>
+          <div id="opred" class="opred" hidden><p class="small" id="opredtxt"></p><button type="button" id="opgendan">Gendan automatisk tekst</button></div>
         </form>
         <div class="opside"><p class="small muted" id="opstatus" aria-live="polite"></p><article class="notat" id="notat" aria-label="Notat om ${esc(navn)}"></article></div>
       </div></div></section>`;
@@ -1215,6 +1228,18 @@
       tegnNotat(kode);
     });
     $('#opprint').addEventListener('click', () => window.print());
+    const notat = $('#notat');
+    notat.addEventListener('input', e => {
+      const el = e.target.closest('[data-afs]'); if (!el) return;
+      const r = opRed(kode);
+      if (el.innerText.trim()) r[el.dataset.afs] = el.innerHTML; else r[el.dataset.afs] = '';
+      store.set('opRed-' + kode, r); el.classList.add('rettet'); opRedStatus(kode);
+    });
+    notat.addEventListener('paste', e => {  // indsæt som ren tekst, så notatets skrift bevares
+      if (!e.target.closest('[data-afs]')) return;
+      e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+    });
+    $('#opgendan').addEventListener('click', () => { store.set('opRed-' + kode, {}); tegnNotat(kode); });
     $('#opkopi').addEventListener('click', async e => {
       const b = e.currentTarget, kopi = $('#notat').cloneNode(true);
       kopi.querySelectorAll('figure').forEach(f => f.remove());
@@ -1269,6 +1294,22 @@
     return { html: `<figure class="opfig"><figcaption><b>Figur${nr ? ' ' + nr : ''}.</b> ${esc(m.navn)}, ${m.aar[0]}–${m.aar[m.aar.length - 1]}.</figcaption>${legendHTML(serier)}<div class="fig" id="${id}"></div>${kilde}</figure>`, m, serier, id };
   }
 
+  // Afsnittene kan rettes direkte i notatet. Rettelserne gemmes i brugerens egen browser pr. kommune og afsnit
+  // og bliver stående, når valgene ændres, indtil man vælger "Gendan automatisk tekst".
+  const opRed = kode => store.get('opRed-' + kode, {});
+  const OP_AFSNIT = { budget: 'budgetaftalen', finans: 'finansiel situation', baggrund: 'baggrundsinformation', opm: 'opmærksomhedspunkter' };
+  function opAfsnit(kode, a, auto) {
+    const r = opRed(kode)[a];
+    if (r == null && !auto) return '';
+    return `<p class="afs${r != null ? ' rettet' : ''}" data-afs="${a}" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Afsnit om ${OP_AFSNIT[a]}, kan rettes" title="Klik for at rette teksten">${r != null ? r : auto}</p>`;
+  }
+  function opRedStatus(kode) {
+    const n = Object.keys(opRed(kode)).length, el = $('#opred');
+    if (!el) return;
+    el.hidden = !n;
+    $('#opredtxt').textContent = n ? `Du har rettet ${n === 1 ? 'ét afsnit' : n + ' afsnit'}. Rettede afsnit opdateres ikke, når du ændrer valgene.` : '';
+  }
+
   function tegnNotat(kode) {
     const op = state.op, reg = erRegion(kode), b = reg ? null : D.budget2027[kode];
     const valg = opFigurValg(op, kode);
@@ -1305,20 +1346,32 @@
       bud = s.join(' ');
     }
     // 2) og 3) standardinformationer som sætninger
-    const saetninger = afsnit => OP_STD.filter(g => g.afsnit === afsnit && op.std.has(g.id)).flatMap(g => g.maal.filter(x => D.maal[x]))
-      .map(x => { const t = opSaetning(D.maal[x], x, kode, op.basis); if (t) brugt.add(D.maal[x].kilde); return t ? t.replace(/\.$/, jf(x) + '.') : ''; }).filter(Boolean);
+    const saetninger = (afsnit, foran = 0) => {
+      const ks = OP_STD.filter(g => g.afsnit === afsnit && op.std.has(g.id)).flatMap(g => g.maal.filter(x => D.maal[x] && seneste(D.maal[x], kode)[0] != null));
+      let forrige = null;
+      return ks.map((x, i) => {
+        const t = opSaetning(D.maal[x], x, kode, op.basis, { i: i + foran, n: ks.length + foran, forrigeAar: x === 'bef' ? null : forrige });
+        forrige = x === 'bef' || x === 'frem_vaekst' ? null : seneste(D.maal[x], kode)[0];
+        if (t) brugt.add(D.maal[x].kilde); return t ? t.replace(/\.$/, jf(x) + '.') : '';
+      }).filter(Boolean);
+    };
     const fin = saetninger('finans').join(' ');
-    let bag = saetninger('baggrund');
-    if (bag.length && !reg && D.maal.taethed) {
+    const byland = !reg && D.maal.taethed && OP_STD.some(g => g.afsnit === 'baggrund' && op.std.has(g.id));
+    let bag = saetninger('baggrund', byland ? 1 : 0);
+    if (bag.length && byland) {
       const [aar, v] = seneste(D.maal.taethed, kode), r = aar && rang(D.maal.taethed, kode, aar);
-      if (r) bag.unshift(`${esc(fuldt)} er ${r[0] <= r[1] / 3 ? 'en bykommune' : r[0] > r[1] * 2 / 3 ? 'en landkommune' : 'en kommune med både by og land'}, målt på befolkningstætheden på ${esc(fmt(v, D.maal.taethed))} (nr. ${r[0]} af ${r[1]}).`);
+      if (r) bag.unshift(`${esc(fuldt)} er ${r[0] <= r[1] / 3 ? 'en bykommune' : r[0] > r[1] * 2 / 3 ? 'en landkommune' : 'en kommune med både by og land'}, målt på befolkningstætheden på ${esc(fmt(v, D.maal.taethed))}.`);
     }
     bag = bag.join(' ');
     const prik = t => t.replace(/\.\./g, '.');
     // 4) opmærksomhedspunkter
-    const opm = op.punkter.filter(p => op.opm.has(p.key)).map(p => {
-      brugt.add(p.m.kilde); const r = opRang(p.m, kode, p.aar);
-      return `${esc(opStort(opNavn(p.m)))} ligger ${p.z > 0 ? 'højt' : 'lavt'} med ${esc(fmt(p.v, p.m))} i ${p.aar} mod ${esc(fmt(p.b.v, p.m))} ${esc(p.b.tekst)}${r ? ` (${r})` : ''}${jf(p.key)}.`;
+    const opmP = op.punkter.filter(p => op.opm.has(p.key)); let opmSkift = 0;
+    const opm = opmP.map((p, i) => {
+      brugt.add(p.m.kilde); const r = '', hl = p.z > 0 ? 'højt' : 'lavt';
+      const tal = `med ${esc(fmt(p.v, p.m))} i ${p.aar} mod ${esc(fmt(p.b.v, p.m))} ${esc(p.b.tekst)}${r ? ` (${r})` : ''}${jf(p.key)}`;
+      if (i === 0) return `${esc(fuldt)} skiller sig især ud ved, at ${esc(opNavn(p.m))} ligger ${hl} ${tal}.`;
+      const bind = opBind(i, opmP.length), samme = (p.z > 0) === (opmP[i - 1].z > 0);
+      return samme ? `${bind} ligger ${esc(opNavn(p.m))} også ${hl} ${tal}.` : `${opmSkift++ ? 'Omvendt' : 'Til gengæld'} ligger ${esc(opNavn(p.m))} ${hl} ${tal}.`;
     }).join(' ');
 
     const kilder = [...new Set([...brugt].flatMap(k => k.match(/\b[A-ZÆØÅ]{2,}[A-Z0-9]*\d[A-Z0-9]*\b/g) || []))].join(', ');
@@ -1328,13 +1381,11 @@
       <p class="ndok">Notat</p>
       <h1>Fakta om ${esc(fuldt)}</h1>
       ${tomt ? '<p class="muted">Vælg mindst ét punkt til venstre for at bygge notatet.</p>' : ''}
-      ${bud ? `<p class="afs" data-afs="budget">${prik(bud)}</p>` : ''}
-      ${fin ? `<p class="afs" data-afs="finans">${prik(fin)}</p>` : ''}
-      ${bag ? `<p class="afs" data-afs="baggrund">${prik(bag)}</p>` : ''}
-      ${opm ? `<p class="afs" data-afs="opm">${prik(opm)}</p>` : ''}
+      ${[['budget', bud], ['finans', fin], ['baggrund', bag], ['opm', opm]].map(([a, t]) => opAfsnit(kode, a, t ? prik(t) : '')).join('')}
       ${figHTML}
       ${tomt ? '' : `<p class="nkilde">Kilder: ${kilder ? `Danmarks Statistik (${esc(kilder)})` : ''}${kilder && bud ? '; ' : ''}${bud ? `kommunens budgetaftale (${esc(b.kvalitet || 'aftaletekst')})` : ''}. Udkast samlet automatisk af Kommuneblik ${esc(dato)}.</p>`}`;
     figs.forEach(f => { if (f.id && $('#' + f.id)) linje($('#' + f.id), { aar: f.m.aar, serier: f.serier, m: f.m, skaler: true }); });
+    opRedStatus(kode);
     requestAnimationFrame(() => {
       const n = $('#notat'); if (!n) return;
       // skabelonens A4-side: margener 41 mm top, 25 mm bund og venstre, 50 mm højre giver et skriveområde på 135 x 231 mm
