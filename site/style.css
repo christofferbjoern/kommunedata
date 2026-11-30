@@ -378,3 +378,17 @@ td.nw { white-space: nowrap; }
 @media print { .notat .opkort svg { max-height: 44mm; } .notat .kortfig .legend { gap: 1px; font-size: 8pt; } .notat .figpar .opkort svg { max-height: 50mm; } }
 @media print { .notat .nkilde { margin-top: 6pt; font-size: 7pt; line-height: 1.25; border-top: 0; padding-top: 0; } .notat .opfig, .notat .figpar { margin-top: 10pt; } }
 @media print { main .band, .opside, .op { margin: 0 !important; padding: 0 !important; } .notat > :last-child { margin-bottom: 0; } .notat .afs { margin-top: 12pt; } }
+
+/* mediedækning */
+.medier .filters { align-items: flex-end; }
+.mliste { list-style: none; padding: 0; margin: 16px 0 12px; display: grid; gap: 12px; max-width: 820px; }
+.mkort { background: var(--plane); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; overflow-wrap: anywhere; }
+.mkort h3 { margin: 6px 0 2px; font-size: 18px; }
+.mkort p { margin: 6px 0; }
+.mkort .mhvem { margin-top: 0; }
+.mtop { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+.mtop .mdato { font-size: 14px; color: var(--ink2); margin-right: 10px; }
+.mtop .tag { margin-bottom: 0; }
+.mkort blockquote { margin: 8px 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--rule); font-style: italic; }
+.tag.rel-høj { border-color: var(--ink); font-weight: 600; }
+.tag.rel-lav { color: var(--ink2); }

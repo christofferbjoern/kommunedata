@@ -11,7 +11,7 @@
   const state = {
     view: 'overblik', kode: store.get('kode', '101'), kortMaal: store.get('kortMaal', 'vaekst'), kortAar: null,
     sml: store.get('sml', null), rangMaal: store.get('rangMaal', 'erhvervsindk'), rangAar: null,
-    budgetQ: '', budgetF: 'alle', sort: { col: 'bef', dir: -1 }, zoom: false,
+    budgetQ: '', budgetF: 'alle', medF: 'alle', medS: 'relevans', medKode: null, sort: { col: 'bef', dir: -1 }, zoom: false,
     region: store.get('region', '084'), regMaal: store.get('regMaal', 'vaekst'), regAar: null,
     rangNiveau: store.get('rangNiveau', 'kommuner'), opdVis: store.get('opdVis', {})
   };
@@ -85,7 +85,7 @@
 
   /* ---------- infotegn: forklaring af hvert mål (data/forklaringer.json) ---------- */
   let INFO = {};
-  const INFO_TITEL = { _erhverv: 'Hvor arbejder borgerne?', _udgifter: 'Hvad går driftsudgifterne til?', _valg: 'Kommunalvalget', _budget: 'Budgetaftaler 2027', _regioner: 'Om regionstallene' };
+  const INFO_TITEL = { _erhverv: 'Hvor arbejder borgerne?', _udgifter: 'Hvad går driftsudgifterne til?', _valg: 'Kommunalvalget', _budget: 'Budgetaftaler 2027', _regioner: 'Om regionstallene', _medier: 'Mediedækning' };
   const REGTXT = { dst: 'Regionstal: fra Danmarks Statistik.', sum: 'Regionstal: tabellen har kun kommunetal, så kommunernes tal er lagt sammen.',
     vaegt: 'Regionstal: tabellen har kun kommunetal, så regionstallet er et gennemsnit af kommunerne, vægtet med antal indbyggere i den relevante aldersgruppe.' };
   const infoObj = k => D.maal[k] || (D.opdelinger || {})[k];
@@ -1326,6 +1326,77 @@
     });
   }
 
+  /* ---------- mediedækning: udtalelser fra relevante interessenter om kommunen ---------- */
+  let MEDIER = null;
+  const MED_TYPE = { politiker: 'Politiker', erhverv: 'Virksomhed', organisation: 'Organisation' };
+  const MED_VAEGT = { 3: 1, 2: 0.7, 1: 0.45 };
+  // Relevans = hvor tungt personen vejer i kommunen × hvor ny udtalelsen er (halveres for hvert år),
+  // og halveret igen, hvis den er fra før seneste kommunalvalg.
+  function medScore(u, idag, valg) {
+    const dage = Math.max(0, (idag - new Date(u.dato)) / 864e5);
+    return (MED_VAEGT[u.vaegt] || 0.45) * Math.pow(0.5, dage / 365) * (new Date(u.dato) < valg ? 0.5 : 1);
+  }
+  const medNiveau = s => s >= 0.75 ? ['høj', 'Høj relevans'] : s >= 0.45 ? ['mid', 'Middel relevans'] : ['lav', 'Lav relevans'];
+  function medDato(u) {
+    const d = new Date(u.dato);
+    return u.datoCa ? 'ca. ' + d.toLocaleDateString('da-DK', { month: 'long', year: 'numeric' })
+      : d.toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  async function medier() {
+    setView('medier');
+    if (!MEDIER) {
+      main.innerHTML = '<div class="wrap band empty">Indlæser mediedækning …</div>';
+      try { MEDIER = await fetch('data/medier.json').then(r => r.json()); }
+      catch (e) { main.innerHTML = '<div class="wrap band empty">Mediedækningen kunne ikke indlæses.</div>'; return; }
+      if (state.view !== 'medier') return;
+    }
+    const har = Object.keys(MEDIER.kommuner).filter(k => K[k]).sort((a, b) => K[a].navn.localeCompare(K[b].navn, 'da'));
+    const kode = MEDIER.kommuner[state.kode] ? state.kode : (state.medKode && MEDIER.kommuner[state.medKode] ? state.medKode : har[0]);
+    state.medKode = kode;
+    const idag = new Date(MEDIER.opdateret), valg = new Date(MEDIER.kommunalvalg);
+    const alle = MEDIER.kommuner[kode].map(u => ({ ...u, s: medScore(u, idag, valg) }));
+    const mangler = !MEDIER.kommuner[state.kode] && !erRegion(state.kode) ? `<p class="note">Der er endnu ingen mediedækning for ${esc(K[state.kode].navn)}. Viser ${esc(K[kode].navn)} i stedet.</p>` : '';
+    const nyeste = alle.reduce((m, u) => u.dato > m ? u.dato : m, '');
+    main.innerHTML = `<section class="band medier"><div class="wrap">
+      <h2>Hvad siger politikere, erhvervsliv og organisationer om ${esc(K[kode].navn)}?</h2>
+      <p class="muted">${alle.length} udtalelser om kommunens økonomi, politik, konkrete initiativer og behov, sorteret efter relevans: hvor tungt personen eller organisationen vejer i kommunen, og hvor ny udtalelsen er. Nyeste er fra ${esc(medDato({ dato: nyeste }))}.</p>
+      ${mangler}
+      <div class="filters">
+        <label for="medk">Kommune<select id="medk">${har.map(k => `<option value="${k}"${k === kode ? ' selected' : ''}>${esc(K[k].navn)}</option>`).join('')}</select></label>
+        <div class="chips" role="group" aria-label="Hvem udtaler sig">${[['alle', 'Alle'], ...Object.entries(MED_TYPE)].map(([v, t]) => `<button data-mf="${v}" aria-pressed="${state.medF === v}">${t}</button>`).join('')}</div>
+        <div class="chips" role="group" aria-label="Sortering">${[['relevans', 'Mest relevante'], ['nyeste', 'Nyeste']].map(([v, t]) => `<button data-ms="${v}" aria-pressed="${state.medS === v}">${t}</button>`).join('')}</div>
+        ${ibTxt('_medier', 'Sådan er udtalelserne udvalgt')}
+      </div>
+      <ol class="mliste" id="mliste"></ol>
+      <p class="small muted">Testudgave med ${har.length} kommuner: ${har.map(k => esc(K[k].navn)).join(', ')}. Opdateret ${esc(medDato({ dato: MEDIER.opdateret }))}. Udtalelserne er sammenfattet i egne ord, og citaterne er gengivet fra kilden. Tjek altid originalen via linket.</p>
+    </div></section>`;
+    const tegn = () => {
+      const vis = alle.filter(u => state.medF === 'alle' || u.type === state.medF)
+        .sort((a, b) => state.medS === 'nyeste' ? b.dato.localeCompare(a.dato) : b.s - a.s);
+      $('#mliste').innerHTML = vis.length ? vis.map(u => {
+        const [nk, nt] = medNiveau(u.s);
+        const foer = new Date(u.dato) < valg;
+        return `<li class="mkort">
+          <div class="mtop"><span class="mdato">${esc(medDato(u))}</span><span class="tag">${esc(MED_TYPE[u.type] || u.type)}</span><span class="tag rel-${nk}">${nt}</span>${foer ? '<span class="tag">Før kommunalvalget 2025</span>' : ''}</div>
+          <h3>${esc(u.emne)}</h3>
+          <p class="mhvem"><strong>${esc(u.navn)}</strong>${u.parti ? ` (${esc(u.parti)})` : ''}, ${esc(u.rolle)}</p>
+          <p>${esc(u.resume)}</p>
+          ${u.citat ? `<blockquote>»${esc(u.citat)}«</blockquote>` : ''}
+          <p class="small muted">Kilde: <a href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.medie)}</a></p>
+        </li>`;
+      }).join('') : '<li class="empty">Ingen udtalelser af denne type endnu.</li>';
+    };
+    $('#medk').addEventListener('change', e => { state.medKode = e.target.value; state.kode = e.target.value; store.set('kode', state.kode); $('#vaelg').value = state.kode; medier(); });
+    main.querySelectorAll('[data-mf]').forEach(b => b.addEventListener('click', () => {
+      state.medF = b.dataset.mf; main.querySelectorAll('[data-mf]').forEach(x => x.setAttribute('aria-pressed', x === b)); tegn();
+    }));
+    main.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', () => {
+      state.medS = b.dataset.ms; main.querySelectorAll('[data-ms]').forEach(x => x.setAttribute('aria-pressed', x === b)); tegn();
+    }));
+    tegn();
+  }
+
   function om() {
     setView('om');
     main.innerHTML = `<section class="band"><div class="wrap">
@@ -1344,7 +1415,7 @@
       ${Object.entries(D.opdelinger).map(([x, o]) => `<tr><td>${esc(o.navn)}${ib(x)}</td><td>${esc(o.kategori)}</td><td class="num">${o.aar[0]}–${o.aar[o.aar.length - 1]}</td><td>${esc(o.kilde)}</td><td class="small">${esc(o.dele.join(', '))}</td></tr>`).join('')}
       </tbody></table></div>
       <h3 style="margin-top:24px">Hvad er nyt</h3>
-      <ul><li>Kortene er farvet fra mørkegrøn (mest positive) til mørkerød (mindst positive) efter, hvad der er godt for det enkelte mål.</li><li>One pager: et udkast til et notat på én side om en kommune. Vælg standardinformationer, opmærksomhedspunkter (hvor kommunen skiller sig mest ud) og punkter fra budgetaftalen, tilføj et kort eller en figur, og udskriv eller kopiér teksten.</li><li>Hent som Excel: alle figurer og kort kan hentes med tallene for hele landet, de fem regioner og alle 98 kommuner i alle år, og med figuren tegnet som et rigtigt Excel-diagram ud fra tallene i arket.</li><li>De fem regioner med tal fra de samme tabeller: egen side, profil for hver region, sammenligning og rangliste.</li><li>Opdelte figurer som stablede søjler eller linjer: befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og udgifter.</li><li>Infotegn ved alle tal og figurer, der forklarer, hvad målet dækker over.</li><li>Budgetaftaler 2027 for ${Object.keys(D.budget2027).length} kommuner med prioriteter, besparelser, finansiering og skat.</li><li>Kort over alle kommuner med valgfrit mål og zoom på hovedstaden.</li><li>Erhverv: hvor borgerne arbejder, fordelt på 10 brancher.</li><li>Kommunale nøgletal: udgifter pr. ældre, pr. elev, pr. 0-10-årig, gæld og service.</li><li>Nye emner fra Danmarks Statistik: befolkningsfremskrivning til 2050, arealdække, pendling, offentligt forsørgede, arbejdspladser, nye firmaer, lavindkomst og ulighed, klassestørrelse, anbragte børn, ældrepleje, anmeldte forbrydelser, boliger, biler og elbiler, idræt, folkekirken og kommunalvalg.</li><li>Sammenligning af op til tre kommuner og ranglister for alle mål.</li></ul>
+      <ul><li>Mediedækning (testudgave for København, Aarhus, Odense og Læsø): udtalelser fra borgmestre, ministre, virksomheder og organisationer om kommunens økonomi, politik og behov, sorteret efter relevans og aktualitet.</li><li>Kortene er farvet fra mørkegrøn (mest positive) til mørkerød (mindst positive) efter, hvad der er godt for det enkelte mål.</li><li>One pager: et udkast til et notat på én side om en kommune. Vælg standardinformationer, opmærksomhedspunkter (hvor kommunen skiller sig mest ud) og punkter fra budgetaftalen, tilføj et kort eller en figur, og udskriv eller kopiér teksten.</li><li>Hent som Excel: alle figurer og kort kan hentes med tallene for hele landet, de fem regioner og alle 98 kommuner i alle år, og med figuren tegnet som et rigtigt Excel-diagram ud fra tallene i arket.</li><li>De fem regioner med tal fra de samme tabeller: egen side, profil for hver region, sammenligning og rangliste.</li><li>Opdelte figurer som stablede søjler eller linjer: befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og udgifter.</li><li>Infotegn ved alle tal og figurer, der forklarer, hvad målet dækker over.</li><li>Budgetaftaler 2027 for ${Object.keys(D.budget2027).length} kommuner med prioriteter, besparelser, finansiering og skat.</li><li>Kort over alle kommuner med valgfrit mål og zoom på hovedstaden.</li><li>Erhverv: hvor borgerne arbejder, fordelt på 10 brancher.</li><li>Kommunale nøgletal: udgifter pr. ældre, pr. elev, pr. 0-10-årig, gæld og service.</li><li>Nye emner fra Danmarks Statistik: befolkningsfremskrivning til 2050, arealdække, pendling, offentligt forsørgede, arbejdspladser, nye firmaer, lavindkomst og ulighed, klassestørrelse, anbragte børn, ældrepleje, anmeldte forbrydelser, boliger, biler og elbiler, idræt, folkekirken og kommunalvalg.</li><li>Sammenligning af op til tre kommuner og ranglister for alle mål.</li></ul>
     </div></section>`;
   }
 
@@ -1358,6 +1429,7 @@
     if (h === 'rangliste') return rangliste();
     if (h === 'budget') return budget();
     if (h === 'onepager') return onepager();
+    if (h === 'medier') return medier();
     if (h === 'om') return om();
     return overblik();
   }
@@ -1389,6 +1461,7 @@
       if (state.view === 'rangliste') { state.rangNiveau = reg ? 'regioner' : 'kommuner'; store.set('rangNiveau', state.rangNiveau); rangliste(); }
       else if (state.view === 'sammenlign') { state.sml[0] = v; store.set('sml', state.sml); sammenlign(); }
       else if (state.view === 'onepager') { state.opKode = v; onepager(); }
+      else if (state.view === 'medier' && !reg) medier();
       else location.hash = (reg ? 'region-' : 'kommune-') + v;
     });
     const antalB = Object.keys(D.budget2027).length;
