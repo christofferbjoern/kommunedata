@@ -1073,6 +1073,8 @@
   ];
   const OP_STD_START = ['drift', 'befolkning', 'indkomst', 'beskaeftigelse', 'uddannelse'];
   // tekstbyggere til notatet
+  // Danmarks Statistiks kommunegrupper (dst.dk/da/Statistik/dokumentation/nomenklaturer/kommunegrupper)
+  const OP_KOMMUNEGRUPPE = { '101': 'hovedstadskommune', '147': 'hovedstadskommune', '151': 'hovedstadskommune', '153': 'hovedstadskommune', '155': 'hovedstadskommune', '157': 'hovedstadskommune', '159': 'hovedstadskommune', '161': 'hovedstadskommune', '163': 'hovedstadskommune', '165': 'hovedstadskommune', '167': 'hovedstadskommune', '169': 'hovedstadskommune', '173': 'hovedstadskommune', '175': 'hovedstadskommune', '183': 'hovedstadskommune', '185': 'hovedstadskommune', '187': 'hovedstadskommune', '190': 'hovedstadskommune', '201': 'hovedstadskommune', '223': 'hovedstadskommune', '230': 'hovedstadskommune', '240': 'hovedstadskommune', '253': 'hovedstadskommune', '269': 'hovedstadskommune', '461': 'storbykommune', '751': 'storbykommune', '851': 'storbykommune', '217': 'provinsbykommune', '219': 'provinsbykommune', '259': 'provinsbykommune', '265': 'provinsbykommune', '330': 'provinsbykommune', '370': 'provinsbykommune', '561': 'provinsbykommune', '607': 'provinsbykommune', '615': 'provinsbykommune', '621': 'provinsbykommune', '630': 'provinsbykommune', '657': 'provinsbykommune', '661': 'provinsbykommune', '730': 'provinsbykommune', '740': 'provinsbykommune', '791': 'provinsbykommune', '210': 'oplandskommune', '250': 'oplandskommune', '260': 'oplandskommune', '270': 'oplandskommune', '316': 'oplandskommune', '320': 'oplandskommune', '329': 'oplandskommune', '336': 'oplandskommune', '340': 'oplandskommune', '350': 'oplandskommune', '410': 'oplandskommune', '420': 'oplandskommune', '430': 'oplandskommune', '440': 'oplandskommune', '450': 'oplandskommune', '480': 'oplandskommune', '575': 'oplandskommune', '706': 'oplandskommune', '710': 'oplandskommune', '727': 'oplandskommune', '746': 'oplandskommune', '756': 'oplandskommune', '766': 'oplandskommune', '840': 'oplandskommune', '306': 'landkommune', '326': 'landkommune', '360': 'landkommune', '376': 'landkommune', '390': 'landkommune', '400': 'landkommune', '479': 'landkommune', '482': 'landkommune', '492': 'landkommune', '510': 'landkommune', '530': 'landkommune', '540': 'landkommune', '550': 'landkommune', '563': 'landkommune', '573': 'landkommune', '580': 'landkommune', '665': 'landkommune', '671': 'landkommune', '707': 'landkommune', '741': 'landkommune', '760': 'landkommune', '773': 'landkommune', '779': 'landkommune', '787': 'landkommune', '810': 'landkommune', '813': 'landkommune', '820': 'landkommune', '825': 'landkommune', '846': 'landkommune', '849': 'landkommune', '860': 'landkommune' };
   const OP_SAERNAVN = { '101': 'Københavns Kommune', '400': 'Bornholms Regionskommune' };
   const opFuldtNavn = k => erRegion(k) ? K[k].navn : OP_SAERNAVN[k] || K[k].navn + ' Kommune';
   const opStort = t => t ? t[0].toUpperCase() + t.slice(1) : t;
@@ -1356,11 +1358,11 @@
       }).filter(Boolean);
     };
     const fin = saetninger('finans').join(' ');
-    const byland = !reg && D.maal.taethed && OP_STD.some(g => g.afsnit === 'baggrund' && op.std.has(g.id));
+    const byland = !reg && OP_KOMMUNEGRUPPE[kode] && OP_STD.some(g => g.afsnit === 'baggrund' && op.std.has(g.id));
     let bag = saetninger('baggrund', byland ? 1 : 0);
     if (bag.length && byland) {
-      const [aar, v] = seneste(D.maal.taethed, kode), r = aar && rang(D.maal.taethed, kode, aar);
-      if (r) bag.unshift(`${esc(fuldt)} er ${r[0] <= r[1] / 3 ? 'en bykommune' : r[0] > r[1] * 2 / 3 ? 'en landkommune' : 'en kommune med både by og land'}, målt på befolkningstætheden på ${esc(fmt(v, D.maal.taethed))}.`);
+      const g = OP_KOMMUNEGRUPPE[kode];
+      bag.unshift(`${esc(fuldt)} er en ${g}.`);
     }
     bag = bag.join(' ');
     const prik = t => t.replace(/\.\./g, '.');
