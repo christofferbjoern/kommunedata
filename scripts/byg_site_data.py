@@ -230,9 +230,9 @@ for r in rows("BEV107"):
 aggreger(komp)
 REGION_METODE.update(foedselsoverskud="sum", nettotilflytning="sum")
 if komp:
-    vf = nyt_maal("foedselsoverskud", "Fødselsoverskud pr. 1.000 indbyggere", "pr. 1.000", "Befolkning", "DST BEV107", 1, 0,
+    vf = nyt_maal("foedselsoverskud", "Fødselsoverskud pr. 1.000 indbyggere", "pr. 1.000", "Befolkning", "DST BEV107", 1, 1,
                   "Levendefødte minus døde i løbet af året, pr. 1.000 indbyggere ved årets start.")
-    vt = nyt_maal("nettotilflytning", "Nettotilflytning pr. 1.000 indbyggere", "pr. 1.000", "Befolkning", "DST BEV107", 1, 0,
+    vt = nyt_maal("nettotilflytning", "Nettotilflytning pr. 1.000 indbyggere", "pr. 1.000", "Befolkning", "DST BEV107", 1, 1,
                   "Tilflyttede minus fraflyttede (inden for Danmark) plus nettoindvandring, pr. 1.000 indbyggere.")
     for k, d in komp.items():
         for aar, a in d.items():
@@ -630,7 +630,7 @@ for k, aar, r, x in rk("ERHV2A") or []:
 aggreger(job)
 REGION_METODE["jobs"] = "sum"
 if job and ras:
-    v = nyt_maal("jobs", "Arbejdspladser pr. 100 16-64-årige", "pr. 100", "Erhverv", "DST ERHV2A og RAS201", 0, 0,
+    v = nyt_maal("jobs", "Arbejdspladser pr. 100 16-64-årige", "pr. 100", "Erhverv", "DST ERHV2A og RAS201", 0, 1,
                  "Job med arbejdssted i kommunen pr. 100 indbyggere på 16-64 år. Over 100 betyder, at flere pendler ind end ud.")
     pr(v, job, lambda k, a: p1664(k, a) or p1664(k, a - 1), 100)
 nye = defaultdict(dict)
@@ -724,7 +724,7 @@ if el:
                 v[k][aar] = (x.get("20225") or 0) / x["20200"] * 100
 
 # Fritid og samfund
-simpel("IDRAKT02", {"KON": "10", "ALDER1": "TOT"}, "idraet", "Medlemskaber af idrætsforeninger", "pct.", "Fritid og samfund", 1, 0,
+simpel("IDRAKT02", {"KON": "10", "ALDER1": "TOT"}, "idraet", "Medlemskaber af idrætsforeninger", "pct.", "Fritid og samfund", 1, 1,
        "Medlemskaber af idrætsorganisationer i procent af befolkningen (én person kan have flere).")
 vaegt_regioner("idraet", bef_aar)
 fk = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
