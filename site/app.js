@@ -188,7 +188,7 @@
   // positive gruppe) over en lys midte til mørkegrøn (mest positive). Mål uden en god eller dårlig retning bruger den blå skala.
   const GROENROED = ['rd2', 'rd1', 'mid', 'gr1', 'gr2'];
   const kortFarve = (m, i) => m.retning > 0 ? GROENROED[i] : m.retning < 0 ? GROENROED[4 - i] : null;
-  const retningTekst = m => m.retning > 0 ? 'Grøn er bedst: højere er bedre.' : m.retning < 0 ? 'Grøn er bedst: lavere er bedre.' : '';
+  const retningTekst = () => '';  // farveretningen vises ikke som tekst på figurerne
   // Den valgte kommune beholder sin farve fra kortet; i stedet står navnet ved siden af den.
   function maerkValgt(svg) {
     if (!svg) return;
