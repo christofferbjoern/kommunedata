@@ -303,6 +303,46 @@
   ],
   "147": [
    {
+    "dato": "2026-09-07",
+    "datoCa": false,
+    "navn": "Michael Vindfeldt",
+    "rolle": "Borgmester (kontaktperson for budgetaftalen)",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Budget 2027: alle partier bag løft til socialområdet og grønne byrum",
+    "resume": "Alle syv partier står bag budget 2027, der løfter det specialiserede socialområde med 57 mio. kr., gør Sociolancen permanent og afsætter 25 mio. kr. til flere hundrede nye træer og mere bynatur samt 30 mio. kr. til renovering af skolegårde på fire skoler. Skatten fastholdes, og arbejdet med cykelsti på Frederiksberg Allé fortsætter.",
+    "medie": "Frederiksberg Kommune (Via Ritzau)",
+    "url": "https://via.ritzau.dk/pressemeddelelse/15144170/ny-budgetaftale-styrker-velfaerden-og-gor-frederiksberg-gronnere?lang=da"
+   },
+   {
+    "dato": "2026-09-02",
+    "datoCa": false,
+    "navn": "Peter Lanng Nielsen",
+    "rolle": "Bestyrelsesleder, DI Hovedstaden",
+    "type": "organisation",
+    "vaegt": 2,
+    "emne": "Frederiksberg rykker 13 pladser frem i erhvervsvenlighed",
+    "resume": "Frederiksberg er nr. 26 i DI's Lokal Erhvervsvenlighed 2026, op fra nr. 39 året før og nr. 73 i 2022. Den gennemsnitlige sagsbehandlingstid for byggesager er faldet med en uge, men er stadig lang, og DI efterlyser en fokuseret indsats på byggesagsområdet.",
+    "citat": "Der er fortsat brug for en fokuseret indsats på byggesagsområdet",
+    "medie": "Via Ritzau (DI Hovedstaden)",
+    "url": "https://via.ritzau.dk/pressemeddelelse/15130814/frederiksberg-kommune-styrker-forholdene-for-virksomheder?publisherId=10473801&lang=da"
+   },
+   {
+    "dato": "2026-05-15",
+    "datoCa": true,
+    "navn": "Alexandra Dessoy",
+    "rolle": "2. viceborgmester",
+    "parti": "K",
+    "type": "politiker",
+    "vaegt": 2,
+    "emne": "Kritik af mindreforbrug: penge kunne være gået til velfærd",
+    "resume": "De Konservatives viceborgmester kritiserer S-borgmesterens økonomistyring, efter at regnskab 2025 viste et mindreforbrug på ca. 83 mio. kr. på drift og anlæg. Hun mener, at pengene kunne være brugt på velfærd eller til at undgå besparelser; S' politiske ordfører Malte Mathies Løcke kalder kritikken paradoksal.",
+    "citat": "Det er mange penge, som enten kunne have været brugt på bedre velfærd eller på at undgå unødvendige besparelser.",
+    "medie": "TV 2 Kosmopol",
+    "url": "https://www.tv2kosmopol.dk/frederiksberg/viceborgmester-sender-stikpille-for-darlig-til-at-regne-rigtigt-331e1"
+   },
+   {
     "dato": "2024-09-04",
     "datoCa": false,
     "navn": "Mads Raaschou",
@@ -1022,6 +1062,19 @@
   ],
   "151": [
    {
+    "dato": "2026-09-19",
+    "datoCa": false,
+    "navn": "Jesper Würtzen",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Borgmester beder regeringen om hjælp til lovløse kolonihaver",
+    "resume": "Ballerups borgmester råber op om udfordringerne med lovløse forhold i kommunens kolonihaver og søger hjælp fra regeringen til at tackle dem.",
+    "medie": "Frederiksborg Amts Avis / sn.dk",
+    "url": "https://frederiksborgamtsavis.sn.dk/article/6642708/ballerup-kommune/nyhed/borgmester-efterspoerger-hjaelp-fra-ministre-i-sag-om-lovloese-kolonihaver"
+   },
+   {
     "dato": "2026-09-02",
     "datoCa": false,
     "navn": "Peter Lanng Nielsen",
@@ -1050,6 +1103,20 @@
    }
   ],
   "153": [
+   {
+    "dato": "2026-09-24",
+    "datoCa": false,
+    "navn": "Maja Højgaard",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Budget 2027: 12 mio. kr. årligt ekstra til folkeskolen",
+    "resume": "S, SF, RV og EL står bag budgetforliget for 2027-2030, hvis største prioritering er 12 mio. kr. årligt til folkeskolerne. Budgettet rummer også en ny SFO til specialklasserne på Nørregård, midler til hjemmepleje og genoptræning efter demografien samt teknologi, der automatiserer dokumentation for SOSU-personale.",
+    "citat": "Årets budget er et nænsomt budget.",
+    "medie": "Brøndby Kommune",
+    "url": "https://www.brondby.dk/om-kommunen/nyheder/2026/09/brondbys-budget-pa-plads-losninger-i-faellesskab"
+   },
    {
     "dato": "2026-09-15",
     "datoCa": true,
@@ -1248,6 +1315,19 @@
     "citat": "Flere spor giver mere trafik. Og mere støj.",
     "medie": "Altinget",
     "url": "https://www.altinget.dk/hovedstaden/artikel/s-borgmester-det-er-svaert-at-forstaa-hvad-logikken-i-forslaget-om-udvidelse-af-ring-4-er"
+   },
+   {
+    "dato": "2025-11-26",
+    "datoCa": false,
+    "navn": "Torben Modvig",
+    "rolle": "Direktør, PensionDanmark Ejendomme",
+    "type": "erhverv",
+    "vaegt": 2,
+    "emne": "PensionDanmark bygger op til 120 boliger på Hammergården",
+    "resume": "Efter byrådets godkendelse af salget af byggeretterne skal PensionDanmark udvikle op til 120 familie- og 50+-boliger på 11.000 m² på Hammergården i Herlev, minimum DGNB Guld-certificeret. Borgmester Marco Damgaard kalder løsningen et resultat af samarbejdet med PensionDanmark og den almene boligsektor.",
+    "citat": "Hammergården rummer et stort potentiale, som vi er klar til at forløse.",
+    "medie": "PensionDanmark (Via Ritzau)",
+    "url": "https://via.ritzau.dk/pressemeddelelse/14691965/pensiondanmark-skal-bygge-boliger-i-herlev?publisherId=6040993&lang=da"
    }
   ],
   "165": [
@@ -1307,6 +1387,34 @@
     "citat": "Vi er af den holdning, at man som minimum bør afvente denne undersøgelse",
     "medie": "TV 2 Kosmopol",
     "url": "https://www.tv2kosmopol.dk/hvidovre/viceborgmester-uenig-med-sin-borgmester-i-hvidovre-det-er-underligt-6182f"
+   },
+   {
+    "dato": "2026-09-15",
+    "datoCa": true,
+    "navn": "Anders Wolf Andresen",
+    "rolle": "Borgmester",
+    "parti": "SF",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Én stor ø i Køge Bugt i stedet for Holmene",
+    "resume": "Hvidovre vil erstatte den droppede plan om ni kunstige øer ved Avedøre Holme med én stor ø, som Sund & Bælt skal undersøge. Syv borgmestre i Køge Bugt Alliancen er imod af miljøhensyn, men borgmesteren siger, at han har inviteret til dialog og havde ønsket, at de havde kontaktet ham først.",
+    "citat": "Jeg har inviteret til dialog, hvor jeg også har fået et nej",
+    "medie": "TV 2 Kosmopol",
+    "url": "https://www.tv2kosmopol.dk/metropolen/syv-borgmestre-raser-mod-byggeplaner-i-koge-bugt-men-sender-brev-til-forkert-minister-b42e9"
+   },
+   {
+    "dato": "2026-09-15",
+    "datoCa": false,
+    "navn": "Søren Friis Trebbien",
+    "rolle": "Viceborgmester",
+    "parti": "K",
+    "type": "politiker",
+    "vaegt": 2,
+    "emne": "Budget 2027-2030: syv af otte partier bag – S står uden for",
+    "resume": "SF, K, DF, Hvidovrelisten, LA, RV og EL står bag budgettet for 2027-2030, mens Socialdemokratiet står uden for. Aftalen rummer bl.a. et permanent Familiehus, skolestart uden SFO, bedre mad til ældre, analyse af plejeboligbehovet (mål om 75 nye pladser i 2035) og renovering af svømmehallen i Frihedens Idrætscenter; der ventes besparelser i 2029 og 2030.",
+    "citat": "Vi havde gerne ønsket en strammere økonomisk styring, så besparelser i 2029 og 2030 kunne undgås.",
+    "medie": "Hvidovre Avis",
+    "url": "https://hvidovreavis.dk/bred-aftale-om-hvidovres-budget-2027-2030/"
    },
    {
     "dato": "2026-09-02",
@@ -1496,6 +1604,19 @@
   ],
   "185": [
    {
+    "dato": "2026-11-15",
+    "datoCa": true,
+    "navn": "Malene Hornbæk Pedersen",
+    "rolle": "Talsperson, Borgere mod lufthavnsforurening",
+    "type": "organisation",
+    "vaegt": 1,
+    "emne": "Protest mod miljøtilladelse til lufthavnsudvidelse",
+    "resume": "Ca. 150 borgere demonstrerede foran Tårnby Rådhus, da et flertal af S, V, DF og LA gav Københavns Lufthavn miljøtilladelse til 15 nye flystandpladser med brændstofrør. Borgergruppen frygter, at udvidelsen sker i etaper, så den samlede miljøpåvirkning – også af 50 planlagte standpladser mere – ikke vurderes; borgmesteren ønskede ikke at stille op til interview.",
+    "citat": "Vi ønsker på ingen måde at lukke lufthavnen.",
+    "medie": "TV 2 Kosmopol",
+    "url": "https://www.tv2kosmopol.dk/taarnby/borgere-i-protest-mod-lufthavnsudvidelse-vi-er-bekymrede-for-den-store-vaekst-9cce1"
+   },
+   {
     "dato": "2026-10-15",
     "datoCa": true,
     "navn": "Allan S. Andersen",
@@ -1595,6 +1716,32 @@
     "citat": "Men vigtigst er det jo, at vi i kommunen har kunnet mobilisere nogle fællesskaber, som ikke var der før.",
     "medie": "TV 2 Kosmopol",
     "url": "https://www.tv2kosmopol.dk/alleroed/allerod-vinder-beredskabspris-den-forste-af-sin-slags-5c274"
+   },
+   {
+    "dato": "2026-09-02",
+    "datoCa": true,
+    "navn": "DI Hovedstaden",
+    "rolle": "Dansk Industris regionale afdeling",
+    "type": "organisation",
+    "vaegt": 2,
+    "emne": "Allerød kravler op fra bunden i erhvervsvenlighed",
+    "resume": "DI's resultatark for Lokal Erhvervsvenlighed 2026 viser, at Allerød rykker fra nr. 84 til nr. 71, men stadig ligger langt fra placeringerne i 2016-2020. Sagsbehandlingstiden for byggesager er faldet fra 28,6 til 19,1 dage (nr. 8), og kommunens indsats for at få unge i erhvervsuddannelse er rykket fra nr. 91 til nr. 66, mens andelen af vedvarende energi fortsat er lav (nr. 81).",
+    "medie": "Via Ritzau (DI resultatark)",
+    "url": "https://via.ritzau.dk/files/10473801/15130032/520630/da"
+   },
+   {
+    "dato": "2026-06-29",
+    "datoCa": false,
+    "navn": "Clara Rao",
+    "rolle": "Borgmester",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Samling af Lillevang Skole fremrykkes – investering på ca. 270 mio. kr.",
+    "resume": "Sammenlægningen af Lillevang Skole fremrykkes, og projektet har en samlet investeringsramme på omkring 270 mio. kr. Den politiske beslutning om at igangsætte anlægsprojektet ventes i efteråret 2026, og skolebestyrelsen ønsker en så kort byggeperiode som muligt.",
+    "citat": "Vi har et ønske om at skabe de bedste rammer for både undervisning, trivsel og fællesskabet.",
+    "medie": "Allerød Kommune",
+    "url": "https://alleroed.dk/pressemeddelelser/2026/jun/folkeskole-kan-se-frem-til-rekordstor-investering-tidligere-end-ventet"
    }
   ],
   "190": [
@@ -1681,9 +1828,35 @@
     "citat": "Det er en virkelig ærgerlig udvikling, som byrådet nu må handle på.",
     "medie": "Via Ritzau (Fredensborg Kommune)",
     "url": "https://via.ritzau.dk/pressemeddelelse/14948788/nyt-budgetforlig-i-fredensborg-kommune?lang=da"
+   },
+   {
+    "dato": "2026-03-02",
+    "datoCa": false,
+    "navn": "Thomas Lykke Pedersen",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Statens minimumsnormeringer koster kommunen millioner",
+    "resume": "Statens krav om flere voksne i daginstitutionerne og lavere forældrebetaling betyder, at Fredensborg skal finde 24 pædagoger og giver et hul i kommunekassen på omkring 7 mio. kr. om året. Borgmesteren bakker op om kravene, men håber, at staten tilfører flere penge, så kommunen ikke selv skal betale ekstraregningen.",
+    "citat": "Det er godt for børnene",
+    "medie": "Frederiksborg Amts Avis",
+    "url": "https://frederiksborgamtsavis.sn.dk/article/6519680/fredensborg-kommune/nyhed/nye-krav-presser-kommunens-oekonomi-skal-finde-24-paedagoger-og-millioner-i-budg"
    }
   ],
   "217": [
+   {
+    "dato": "2026-09-04",
+    "datoCa": false,
+    "navn": "Jacob Runge Olsen",
+    "rolle": "Formand, Helsingør Erhverv",
+    "type": "organisation",
+    "vaegt": 2,
+    "emne": "Erhvervslivet utilfreds med fortsat bundplacering",
+    "resume": "Helsingør rykker et par pladser op i DI's årlige måling af erhvervsvenlighed, men ligger stadig i bunden. Formanden for Helsingør Erhverv peger på to forhold, som kommunen bør prioritere, og både han og borgmester Benedikte Kiær kommenterer resultatet.",
+    "medie": "Helsingør Dagblad",
+    "url": "https://helsingordagblad.dk/erhverv/ny-erhvervsmaaling-placerer-igen-helsingoer-i-den-tunge-ende-det-duer-ikke"
+   },
    {
     "dato": "2026-01-30",
     "datoCa": false,
@@ -2352,6 +2525,20 @@
   ],
   "316": [
    {
+    "dato": "2026-09-18",
+    "datoCa": true,
+    "navn": "Christina Krzyrosiak Hansen",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Budget 2027: 30 mio. kr. årligt ekstra til velfærd uden besparelser",
+    "resume": "Syv af ni partier (S, RV, K, SF, DF, DD, EL) står bag budgetaftalen for 2027-2030, der giver ca. 30 mio. kr. årligt ekstra til dagtilbud, folkeskoler, ældrepleje og socialområdet, bl.a. 13,2 mio. kr. til folkeskolen (heraf 10 mio. kr. til bl.a. to-voksen-ordninger), 7,7 mio. kr. til børnespecialområdet og 5,2 mio. kr. til voksenspecialområdet. Udgifterne finansieres af stigende indtægter og over 100 mio. kr. fra kassebeholdningen over fire år; V og LA står udenfor.",
+    "citat": "Vi har over mange år skabt en meget robust økonomi",
+    "medie": "TV 2 Øst",
+    "url": "https://www.tv2east.dk/holbaek/bredt-flertal-vil-bruge-millioner-pa-velfaerd-i-holbaek-4595f"
+   },
+   {
     "dato": "2026-09-02",
     "datoCa": false,
     "navn": "Heidi Rosendal Larsen",
@@ -2363,6 +2550,20 @@
     "citat": "Hvis vi skal have virksomheder i verdensklasse, kræver det også medarbejdere i verdensklasse.",
     "medie": "DI Vestsjælland (via Ritzau)",
     "url": "https://via.ritzau.dk/pressemeddelelse/15126906/erhvervslivet-sender-holbaek-frem-i-feltet?publisherId=10474446&lang=da"
+   },
+   {
+    "dato": "2026-08-15",
+    "datoCa": true,
+    "navn": "Christina Krzyrosiak Hansen",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Budgetforslag 2027 uden besparelser, men store investeringsbehov",
+    "resume": "Budgetforslaget for 2027 indeholder ingen besparelser og giver 20 mio. kr. ekstra til service, 4 mio. kr. til flere sagsbehandlere på børnespecialområdet og 265 mio. kr. til anlæg. Borgmesteren peger på store investeringsbehov i børnehaver, skoler, plejehjem og infrastruktur efter en befolkningsvækst på 5.000 på ti år, mens socialområdet fortsat er under pres.",
+    "citat": "Vi er et rigtig godt sted – også et sted, jeg ikke troede, vi ville nå hen.",
+    "medie": "TV 2 Øst",
+    "url": "https://www.tv2east.dk/holbaek/glad-borgmester-ingen-udsigt-til-besparelser-b59c3"
    },
    {
     "dato": "2026-05-06",
@@ -2742,6 +2943,34 @@
     "resume": "DI's resultatark for Lokal Erhvervsvenlighed 2026 viser, at Middelfart går fra nr. 42 til nr. 35 af 91 kommuner med fremgang i uddannelse og arbejdskraft (fra 46 til 27), infrastruktur og energi (fra 53 til 36) og administration (fra 63 til 48). Til gengæld er sagsbehandlingstiden for byggesager steget fra 61,9 til 92,3 dage, og de digitale erhvervsservices er dårligere vurderet.",
     "medie": "Via Ritzau (DI resultatark)",
     "url": "https://via.ritzau.dk/files/10474424/15125561/518769/da"
+   },
+   {
+    "dato": "2026-09-14",
+    "datoCa": false,
+    "navn": "Anders Møllegård",
+    "rolle": "Borgmester",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Budget 2027-28: besparelser, men ny børnehave og flere plejehjemspladser",
+    "resume": "V, S, SF og DF har indgået en toårig budgetaftale med en rammebesparelse på 14,3 mio. kr. fra 2028, men også godt 52 mio. kr. frem mod 2030 til bl.a. demografi, specialområdet og dagtilbud. Aftalen rummer 54 mio. kr. til en ny børnehave i Strib, bevarelse af Fjelsted Harndrup og Anna Trolles skoler og udvidelse af Rudbækshøj Plejehjem med 32 pladser.",
+    "citat": "Der skal fortsat spares, men den endelige aftale ser markant bedre ud end det forslag, vi begyndte med.",
+    "medie": "Middelfart Kommune",
+    "url": "https://middelfart.dk/nyheder/2026/sep/ny-budgetaftale-prioriterer-velfaerd-og-udvikling-i-en-stram-oekonomi"
+   },
+   {
+    "dato": "2026-08-15",
+    "datoCa": true,
+    "navn": "Anders Møllegård",
+    "rolle": "Borgmester",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Ønske om en tredje Lillebæltsbro",
+    "resume": "Borgmesteren vil have en tredje bro over Lillebælt for at mindske trængslen på motorvejen og sikre forsyningen på tværs af landet. Han ser den som et supplement til den planlagte Fyn-Als-forbindelse; Venstres formand Troels Lund Poulsen kalder det relevant at se på fremtidssikring af området, mens nogle borgere frygter mere støj.",
+    "citat": "for mig er det ikke et enten-eller, men et både-og",
+    "medie": "TV 2 Fyn",
+    "url": "https://www.tv2fyn.dk/middelfart/borgmester-vil-have-en-ekstra-lillebaeltsbro-men-ikke-alle-synes-det-er-en-god-ide-99ef4"
    }
   ],
   "420": [
@@ -3145,6 +3374,19 @@
     "citat": "For mig handler det grundlæggende om politisk ligebehandling",
     "medie": "TV SYD",
     "url": "https://www.tvsyd.dk/fanoe/fano-undrer-sig-over-faerge-nej-til-kompensation-3d67f"
+   },
+   {
+    "dato": "2026-09-21",
+    "datoCa": true,
+    "navn": "Frank Jensen",
+    "rolle": "Borgmester",
+    "parti": "RV",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Budget uden besparelser og uændret skat",
+    "resume": "Borgmesterens parti Radikale Venstre (5 mandater) og Enhedslisten har med et snævert 6-5 flertal indgået aftale om næste års budget på Fanø. Det er et budget uden besparelser, og skatten holdes i ro; endelig vedtagelse i kommunalbestyrelsen 5. oktober.",
+    "medie": "TV SYD",
+    "url": "https://www.tvsyd.dk/fanoe/budget-for-naeste-ar-pa-plads-i-denne-kommune-b0352"
    }
   ],
   "580": [
@@ -4168,6 +4410,20 @@
     "url": "https://via.ritzau.dk/pressemeddelelse/15291740/nordjyske-bymidter-gar-mod-strommen-butikkerne-tjener-mere?publisherId=10473700"
    },
    {
+    "dato": "2026-09-18",
+    "datoCa": false,
+    "navn": "Mikael Klitgaard",
+    "rolle": "Borgmester",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Budget 2027: benhårde prioriteringer i budget på godt 3 mia. kr.",
+    "resume": "Byrådet har vedtaget budget 2027, hvor kommunen forventer at bruge godt 3 mia. kr., en stor del på velfærd og borgerservice. Ifølge borgmesteren skulle stigende udgifter og nye behov balanceres mod ønsker om at investere i kommunens udvikling, hvilket krævede hårde prioriteringer.",
+    "citat": "Det har været en budgetproces med mange hensyn.",
+    "medie": "TV 2 Nord",
+    "url": "https://www.tv2nord.dk/kort-nyt/broenderslev/nu-er-budgettet-ogsa-pa-plads-i-bronderslev-0a4e1"
+   },
+   {
     "dato": "2026-09-02",
     "datoCa": false,
     "navn": "Peter Birkegaard",
@@ -4191,6 +4447,19 @@
     "resume": "Tilfredsheden med kommunens overordnede erhvervsvenlighed og dialog er steget fra 3,69 til 4,10 (fra nr. 39 til nr. 6), og tilfredsheden med byggesagsbehandlingen fra 3,02 til 3,22. Til gengæld er sagsbehandlingstiden for byggesager steget fra 38,4 til 54,9 dage. 50 virksomheder har svaret.",
     "medie": "DI Nordjylland (resultatark)",
     "url": "https://via.ritzau.dk/files/10473700/15126030/518979/da"
+   },
+   {
+    "dato": "2026-01-18",
+    "datoCa": false,
+    "navn": "Mikael Klitgaard",
+    "rolle": "Borgmester, kommende formand for KKR Nordjylland",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Brønderslev-borgmester skal lede nordjyske kommuners samarbejde",
+    "resume": "Borgmesteren er lagt op til at blive formand for KL's kommunekontaktråd i Nordjylland frem til 2030 med Aalborgs borgmester Lasse Frimand Jensen som næstformand. Han mener, der er for mange regler, og Brønderslev har fjernet 30 unødvendige regler.",
+    "medie": "TV 2 Nord",
+    "url": "https://www.tv2nord.dk/broenderslev/nordjyske-kommuner-far-ny-formand-ccf72"
    }
   ],
   "813": [
@@ -4441,6 +4710,150 @@
     "citat": "Samarbejdet er afgørende for at omsætte grønne ambitioner til konkret handling",
     "medie": "Hjørring Kommune (Via Ritzau)",
     "url": "https://via.ritzau.dk/pressemeddelelse/14989177/seks-nye-partnere-styrker-klimaarbejdet-i-hjorring-kommune?publisherId=12773267&lang=da"
+   }
+  ],
+  "773": [
+   {
+    "dato": "2026-10-19",
+    "datoCa": false,
+    "navn": "Jens Dahlgaard",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Borgmester vil udskyde ny kvælstofregulering",
+    "resume": "Morsøs borgmester vil have den nye kvælstofregulering (gødskningsloven) udskudt et halvt til et helt år med henvisning til fejl i datagrundlaget.",
+    "medie": "Landbrugsavisen",
+    "url": "https://landbrugsavisen.dk/s-borgmester-vil-udskyde-goedskningsloven-efter-fejl-i-datagrundlaget-336538"
+   },
+   {
+    "dato": "2026-09-11",
+    "datoCa": false,
+    "navn": "Jens Dahlgaard",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Mors har brug for langsigtet plan for landbrug og fiskeri",
+    "resume": "Mors har meget høj svinetæthed (43 svin pr. indbygger) og står over for skrappe krav om kvælstofreduktion. Borgmesteren ønsker mere tid til omstillingen og efterlyser en langsigtet plan fra regering og Folketing for landbrug og fiskeri, som er centrale for øens indtægter og identitet, da øen ikke kan leve af sommerturisme alene.",
+    "citat": "Vi kan jo ikke leve af kun at sælge is om sommeren",
+    "medie": "Altinget",
+    "url": "https://www.altinget.dk/artikel/s-borgmester-paa-stor-landbrugs-oe-vi-kan-jo-ikke-leve-af-kun-at-saelge-is-om-sommeren"
+   },
+   {
+    "dato": "2026-09-07",
+    "datoCa": false,
+    "navn": "Jens Dahlgaard",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Sparebudget 2027: borgmester vil råbe Christiansborg op",
+    "resume": "Morsøs forslag til budgetaftale for 2027 indeholder markante besparelser, hvor børnehaver og MC Holms Skole står over for lukning. Borgmesteren mener, at kommunen ikke kan tilpasse sig mere, og har inviteret økonomi- og indenrigsminister Pia Olsen Dyhr (SF) til Nykøbing for at kræve flere penge til yderområderne.",
+    "citat": "Vi kan ikke tilpasse mere nu.",
+    "medie": "Nordjyske",
+    "url": "https://nordjyske.dk/nyheder/morsoe/borgmester-efter-spare-budget-vi-skal-have-raabt-christiansborg-op-hvis-vi-skal-holde-gang-i-denne-del-af-landet/6164264"
+   },
+   {
+    "dato": "2026-01-15",
+    "datoCa": false,
+    "navn": "Jens Dahlgaard",
+    "rolle": "Borgmester",
+    "parti": "S",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Ny borgmester prioriterer bosætning og ændret udligning",
+    "resume": "Den nye S-borgmester, der har overtaget efter Hans Ejner Bertelsen (V), vil arbejde for en ændring af udligningsreformen og ser bosætning som en af periodens to store udfordringer. Han vil lægge mere vægt på mennesker end på landbruget, men møder både landbrug og erhvervsliv med et åbent sind.",
+    "citat": "Hvordan får vi folk til at flytte til Mors?",
+    "medie": "TV 2 Nord",
+    "url": "https://www.tv2nord.dk/morsoe/ny-borgmester-dropper-jakkesaettet-og-gar-sine-egne-veje-1ebf0"
+   }
+  ],
+  "820": [
+   {
+    "dato": "2026-08-25",
+    "datoCa": false,
+    "navn": "Per Bach Laursen",
+    "rolle": "Borgmester, formand for Business Region North Denmark",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Nordjysk vækstalliance skal give landsdelen mere gennemslag",
+    "resume": "Alle 11 nordjyske kommuner, regionen, DI og Aalborg Universitet har dannet Nordjysk Vækstalliance, der skal skaffe nordjyske udfordringer mere plads på Christiansborg. Alliancen peger på arbejdskraft og demografi, elnet og infrastruktur samt produktivitet som de største vækstbarrierer, og Business Region North bliver platform for indsatsen.",
+    "citat": "Vi skal have mere ud af vores potentialer",
+    "medie": "DI (via Ritzau)",
+    "url": "https://via.ritzau.dk/pressemeddelelse/15113713/ny-nordjysk-alliance-vil-kaempe-for-mere-orenlyd-pa-christiansborg?lang=da"
+   },
+   {
+    "dato": "2026-03-23",
+    "datoCa": false,
+    "navn": "Per Bach Laursen",
+    "rolle": "Borgmester",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Krav om hurtigere udbygning af elnettet",
+    "resume": "I et debatindlæg med Aalborgs borgmester, regionsrådsformand Mads Duedahl og Dansk Erhverv kræver borgmesteren, at en ny regering forpligter sig til en hurtigere og bedre prioriteret udbygning af el-transmissionsnettet. Elnettet skal behandles som kritisk infrastruktur, og staten skal sørge for infrastrukturen, når virksomhederne pålægges CO2-afgifter.",
+    "citat": "Elnettet skal betragtes som kritisk infrastruktur på linje med veje, broer og digital infrastruktur",
+    "medie": "Altinget",
+    "url": "https://www.altinget.dk/forsyning/artikel/nordjyske-borgmestre-region-og-erhverv-hurtigere-udbygning-af-elnettet-skal-med-i-nyt-regeringsgrundlag"
+   },
+   {
+    "dato": "2026-01-03",
+    "datoCa": false,
+    "navn": "Per Bach Laursen",
+    "rolle": "Borgmester",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Nyt bosætningsudvalg skal vende faldende befolkningstal",
+    "resume": "I sin nytårstale 2026 sagde borgmesteren, at Vesthimmerland mister indbyggere. Byrådet har derfor nedsat et bosætningsudvalg med politikere, borgere, erhvervsfolk og eksperter, der skal tiltrække børnefamilier og få unge tilbage efter endt uddannelse. Han vil også hjælpe virksomheder med at vokse lokalt og fremme grøn omstilling (Power-to-X, vindmøller og solceller), hvor naboer skal kompenseres rimeligt og have hurtigere afklaring.",
+    "citat": "Vi skal finde svaret på, hvordan vi kan tiltrække børnefamilier",
+    "medie": "Danske Taler (nytårstale, DK4)",
+    "url": "https://www.dansketaler.dk/tale/per-bach-laursens-nytarstale-2026.pdf"
+   }
+  ],
+  "840": [
+   {
+    "dato": "2026-09-02",
+    "datoCa": false,
+    "navn": "Jesper Greth",
+    "rolle": "Borgmester",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Rebild nr. 3 i DI's måling af erhvervsvenlighed",
+    "resume": "Rebild rykker 11 pladser op og bliver nr. 3 i DI's Lokal Erhvervsvenlighed 2026, kommunens bedste resultat nogensinde og bedst i Nordjylland. Kommunen er nr. 1 i kategorien Uddannelse og Arbejdskraft og vil sikre de rette kompetencer lokalt gennem fora med erhvervslivet samt prioritere erhvervsarealer og højt serviceniveau over for virksomhederne.",
+    "citat": "Det her er en førsteplads, vi godt må være stolte af.",
+    "medie": "DI Nordjylland (via Ritzau)",
+    "url": "https://via.ritzau.dk/pressemeddelelse/15126416/historisk-resultat-rebild-er-nu-danmarks-tredje-mest-erhvervsvenlige-kommune?publisherId=10473700&lang=da"
+   },
+   {
+    "dato": "2026-09-02",
+    "datoCa": false,
+    "navn": "Peter Birkegaard",
+    "rolle": "Bestyrelsesleder, DI Nordjylland",
+    "type": "organisation",
+    "vaegt": 2,
+    "emne": "DI roser Rebilds dialog med virksomhederne",
+    "resume": "DI Nordjylland fremhæver, at Rebild lytter til virksomhederne og handler på deres behov. Virksomhederne peger på uddannelse og adgang til arbejdskraft med de rette kompetencer som afgørende for deres vækst.",
+    "citat": "De lytter til virksomhederne og handler på deres behov.",
+    "medie": "DI Nordjylland (via Ritzau)",
+    "url": "https://via.ritzau.dk/pressemeddelelse/15126416/historisk-resultat-rebild-er-nu-danmarks-tredje-mest-erhvervsvenlige-kommune?publisherId=10473700&lang=da"
+   },
+   {
+    "dato": "2026-04-15",
+    "datoCa": true,
+    "navn": "Jesper Greth",
+    "rolle": "Borgmester",
+    "parti": "V",
+    "type": "politiker",
+    "vaegt": 3,
+    "emne": "Solid økonomi giver råderum til investeringer",
+    "resume": "I forordet til regnskab 2025 skriver borgmesteren, at Rebilds økonomi er i positiv udvikling takket være hård prioritering, og at det solide fundament giver frihed til nødvendige investeringer og langsigtet styring og udvikling i den nye byrådsperiode.",
+    "citat": "Det giver os større frihedsgrader til at foretage de rette og nødvendige investeringer i fremtiden",
+    "medie": "Rebild Kommune (Regnskab 2025)",
+    "url": "https://rebild.dk/sites/default/files/2026-04/Regnskab%202025%20-%20Rebild%20Kommune.pdf"
    }
   ]
  }
