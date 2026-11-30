@@ -189,6 +189,20 @@
   const GROENROED = ['rd2', 'rd1', 'mid', 'gr1', 'gr2'];
   const kortFarve = (m, i) => m.retning > 0 ? GROENROED[i] : m.retning < 0 ? GROENROED[4 - i] : null;
   const retningTekst = m => m.retning > 0 ? 'Grøn er bedst: højere er bedre.' : m.retning < 0 ? 'Grøn er bedst: lavere er bedre.' : '';
+  // Den valgte kommune beholder sin farve fra kortet; i stedet står navnet ved siden af den.
+  function maerkValgt(svg) {
+    if (!svg) return;
+    const p = svg.querySelector('path.sel'); if (!p) return;
+    const vb = svg.viewBox.baseVal, rr = svg.getBoundingClientRect(); if (!rr.width || !vb) return;
+    const s = Math.max(vb.width / rr.width, vb.height / rr.height), bb = p.getBBox(), fs = 13 * s;
+    const hoejre = bb.x + bb.width < vb.x + vb.width * 0.7;
+    const x = hoejre ? bb.x + bb.width + 3 * s : bb.x - 3 * s, y = bb.y + bb.height / 2 + fs * 0.35;
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('class', 'sellab'); t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('font-size', fs);
+    t.setAttribute('stroke-width', 3.5 * s); t.setAttribute('text-anchor', hoejre ? 'start' : 'end'); t.setAttribute('aria-hidden', 'true');
+    t.textContent = K[p.dataset.k] ? K[p.dataset.k].navn : '';
+    svg.append(t);
+  }
   function klasser(m, aar, koder = KODER) {
     const vs = vaerdier(m, aar, koder).map(x => x[1]);
     if (!vs.length) return { klasse: () => 'cna', legend: [] };
@@ -535,6 +549,7 @@
         p.setAttribute('fill', LYS[c] || LYS.cna); p.setAttribute('stroke', '#ffffff'); p.setAttribute('stroke-width', sw);
         ['class', 'tabindex', 'aria-label', 'data-k', 'vector-effect'].forEach(x => p.removeAttribute(x));
       });
+      klon.querySelectorAll('text').forEach(t => t.remove());
       klon.querySelectorAll('rect').forEach(r => { r.setAttribute('fill', 'none'); r.setAttribute('stroke', '#c2c2c2'); r.setAttribute('stroke-width', sw); r.removeAttribute('class'); });
       const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(klon)], { type: 'image/svg+xml' }));
       const img = new Image(); img.src = url; await img.decode();
@@ -682,6 +697,7 @@
     const box = $('#kort');
     box.innerHTML = kortSVG(k => kl.klasse(val(m, k, aar)), { zoom: state.zoom, sel: state.kode, fokus: true, label: `${m.navn} ${aar} pr. kommune` }) +
       `<button class="zoom" id="zoom" aria-pressed="${state.zoom}">${state.zoom ? 'Hele landet' : 'Zoom ind på hovedstaden'}</button>`;
+    maerkValgt(box.querySelector('svg'));
     bindKort(box, m, aar, k => { location.hash = 'kommune-' + k; });
     $('#zoom').addEventListener('click', () => { state.zoom = !state.zoom; tegnKort(); });
     $('#klegend').innerHTML = kl.legend.map(([c, t]) => `<span><i class="${c}" style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(t)}</span>`).join('') + `<span><i class="na"></i>Ingen tal</span>` + (retningTekst(m) ? `<span class="rt">${retningTekst(m)}</span>` : '');
@@ -1196,7 +1212,7 @@
     if (t === 'kort') {
       const aar = sidsteAar(m), kl = klasser(m, aar);
       const leg = kl.legend.map(([c, tx]) => `<span><i style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(tx)}</span>`).join('') + '<span><i class="na"></i>Ingen tal</span>' + (retningTekst(m) ? `<span class="rt">${retningTekst(m)}</span>` : '');
-      return `<figure class="opfig kortfig"><figcaption><b>Figur${nr ? ' ' + nr : ''}.</b> ${esc(m.navn)} i alle kommuner, ${aar}.${erRegion(kode) ? '' : ` ${esc(K[kode].navn)} har sort kant.`}</figcaption>
+      return `<figure class="opfig kortfig"><figcaption><b>Figur${nr ? ' ' + nr : ''}.</b> ${esc(m.navn)} i alle kommuner, ${aar}.${erRegion(kode) ? '' : ` ${esc(K[kode].navn)} er markeret med navn.`}</figcaption>
         <div class="mapbox opkort">${kortSVG(k => kl.klasse(val(m, k, aar)), { sel: kode, label: `${m.navn} ${aar} pr. kommune` })}</div><div class="kortside"><div class="legend">${leg}</div>${kilde}</div></figure>`;
     }
     const rf = ref(m, erRegion(kode) ? REGK : KODER);
@@ -1260,6 +1276,7 @@
       ${!std && !figIOpm && figKey && !tomt ? figHTML : ''}
       ${bud ? `<section><h2>Budgetaftale 2027</h2>${bud.replace(/<div class="stdgr">/, '<div class="std"><div class="stdgr">')}${/class="stdgr"/.test(bud) ? '</div>' : ''}</section>` : ''}
       ${tomt ? '' : `<p class="nkilde">Kilder: ${kilder ? `Danmarks Statistik (${esc(kilder)})` : ''}${kilder && bud ? '; ' : ''}${bud ? `kommunens budgetaftale (${esc(b.kvalitet || 'aftaletekst')})` : ''}. Samlet automatisk af Kommuneblik.</p>`}`;
+    document.querySelectorAll('.notat .opkort svg').forEach(maerkValgt);
     figs.forEach(f => { if (f.id && $('#' + f.id)) linje($('#' + f.id), { aar: f.m.aar, serier: f.serier, m: f.m, skaler: true }); });
     requestAnimationFrame(() => {
       const n = $('#notat'); if (!n) return;

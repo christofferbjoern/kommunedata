@@ -113,7 +113,7 @@ section + section { border-top: 1px solid var(--rule); }
 .mapbox svg { width: 100%; height: auto; display: block; max-height: 78vh; }
 .mapbox path { stroke: var(--bg); stroke-width: .7; vector-effect: non-scaling-stroke; cursor: pointer; }
 .mapbox path:hover, .mapbox path.hl { stroke: var(--ink); stroke-width: 1.6; }
-.mapbox path.sel { stroke: var(--ink); stroke-width: 2.6; }
+.mapbox text.sellab { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: var(--ink); stroke: var(--bg); paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
 .mapbox rect.inset { fill: none; stroke: var(--axis); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .zoom { position: absolute; left: 0; bottom: 0; font-size: 14px; min-height: 40px; }
 .c0 { fill: var(--q0); } .c1 { fill: var(--q1); } .c2 { fill: var(--q2); } .c3 { fill: var(--q3); } .c4 { fill: var(--q4); }
@@ -135,7 +135,6 @@ section + section { border-top: 1px solid var(--rule); }
 .track { position: relative; height: 14px; }
 .track b { position: absolute; top: 1px; height: 12px; background: var(--s1); border-radius: 0 4px 4px 0; }
 .track b.neg { border-radius: 4px 0 0 4px; }
-.row.me .track b { background: var(--s2); }
 .row.me { font-weight: 700; }
 .track .zero { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--axis); }
 .hop { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
