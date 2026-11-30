@@ -314,7 +314,7 @@ td.nw { white-space: nowrap; }
   .notat { padding: 26px 20px 22px; }
 }
 @media print {
-  @page { size: A4; margin: 14mm 16mm; }
+  /* sidemargener: se skabelonreglerne længere nede */
   header.top, .snap, footer, #tip, #info, .op-titel, .op-intro, .opvalg, #opstatus { display: none !important; }
   body { background: #fff; }
   main .band { padding: 0; }
@@ -355,3 +355,26 @@ td.nw { white-space: nowrap; }
 }
 
 .legend .rt { flex-basis: 100%; font-size: 13px; color: var(--ink2); }
+
+/* notatet følger skabelonen "Udkast til one pager": A4 med 41 mm top, 25 mm venstre og bund, 50 mm højre,
+   brødtekst Garamond 12 pt med 14 pt linjeafstand, overskrifter i Arial */
+.notat { font-family: Garamond, "EB Garamond", Georgia, serif; font-size: 16px; line-height: 18.7px; color: #000; padding: 19.5% 23.8% 11.9% 11.9%; }
+.notat .ndok { font: 400 26.7px/29.3px Arial, "Liberation Sans", Helvetica, sans-serif; margin: 0; padding-bottom: 12px; border-bottom: 1px solid #000; }
+.notat h1 { font: 400 17.3px/21.3px Arial, "Liberation Sans", Helvetica, sans-serif; color: #000; letter-spacing: 0; margin: 18.7px 0 0; }
+.notat .afs { margin: 18.7px 0 0; }
+.notat .afs i { font-style: italic; }
+.notat figcaption, .notat .legend, .notat .fkilde, .notat .nkilde { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; }
+.notat .opfig, .notat .figpar { margin-top: 18.7px; }
+.notat .nkilde { font-size: 11px; line-height: 1.35; margin-top: 18.7px; }
+@media (max-width: 600px) { .notat { padding: 28px 20px 24px; font-size: 15px; line-height: 1.3; } }
+@media print {
+  @page { size: A4; margin: 41mm 50mm 25mm 25mm; }
+  .notat { padding: 0; font-size: 12pt; line-height: 14pt; }
+  .notat .ndok { font-size: 20pt; line-height: 22pt; }
+  .notat h1 { font-size: 13pt; line-height: 16pt; margin-top: 14pt; }
+  .notat .afs, .notat .opfig, .notat .figpar, .notat .nkilde { margin-top: 14pt; }
+  .notat .nkilde { font-size: 8pt; }
+}
+@media print { .notat .opkort svg { max-height: 44mm; } .notat .kortfig .legend { gap: 1px; font-size: 8pt; } .notat .figpar .opkort svg { max-height: 50mm; } }
+@media print { .notat .nkilde { margin-top: 6pt; font-size: 7pt; line-height: 1.25; border-top: 0; padding-top: 0; } .notat .opfig, .notat .figpar { margin-top: 10pt; } }
+@media print { main .band, .opside, .op { margin: 0 !important; padding: 0 !important; } .notat > :last-child { margin-bottom: 0; } .notat .afs { margin-top: 12pt; } }
