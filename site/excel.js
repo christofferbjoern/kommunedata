@@ -181,5 +181,5 @@
     return zip([{ navn: '[Content_Types].xml', data: typer }, { navn: '_rels/.rels', data: rodRels }, ...filer]);
   }
 
-  rod.KBExcel = { lavXlsx, STIL };
+  rod.KBExcel = { lavXlsx, STIL, zip };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1212,7 +1212,7 @@
             <label class="opbasis" for="opfig0">Figur 1<select id="opfig0" data-i="0"></select></label>
             <label class="opbasis" for="opfig1">Figur 2<select id="opfig1" data-i="1"></select></label>
           </fieldset>
-          <div class="opknap"><button type="button" id="opprint">Udskriv eller gem som PDF</button><button type="button" id="opkopi">Kopiér teksten</button></div>
+          <div class="opknap"><button type="button" id="opprint">Udskriv eller gem som PDF</button><button type="button" id="opword">Hent som Word</button><button type="button" id="opkopi">Kopiér teksten</button></div>
           <p class="small muted">Klik i notatet for at rette teksten. Rettelserne gemmes i din browser.</p>
           <div id="opred" class="opred" hidden><p class="small" id="opredtxt"></p><button type="button" id="opgendan">Gendan automatisk tekst</button></div>
         </form>
@@ -1230,6 +1230,16 @@
       tegnNotat(kode);
     });
     $('#opprint').addEventListener('click', () => window.print());
+    $('#opword').addEventListener('click', async e => {
+      const b = e.currentTarget, t = b.textContent; b.disabled = true; b.textContent = 'Laver Word-fil …';
+      try {
+        const blob = await window.KBWord.lavDocx($('#notat'), `Fakta om ${opFuldtNavn(kode)}`);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `Notat - Fakta om ${opFuldtNavn(kode)}`.replace(/[æøåÆØÅ–—]/g, c => OMSKRIV[c]).normalize('NFKD').replace(/[^\x20-\x7e]/g, '') + '.docx'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000); b.textContent = t;
+      } catch (err) { console.error(err); b.textContent = 'Kunne ikke lave Word-filen'; setTimeout(() => { b.textContent = t; }, 3000); }
+      b.disabled = false;
+    });
     const notat = $('#notat');
     notat.addEventListener('input', e => {
       const el = e.target.closest('[data-afs]'); if (!el) return;
