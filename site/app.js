@@ -1195,7 +1195,7 @@
             ${opSkjult ? `<p class="muted small">${opSkjult} valgt${opSkjult > 1 ? 'e' : ''} punkt${opSkjult > 1 ? 'er' : ''} fra andre kategorier er stadig med i notatet.</p>` : ''}
           </fieldset>
           <fieldset><legend>Figurer</legend>
-            <p class="hj">Vælg op til to figurer blandt de valgte opmærksomhedspunkter. Teksten henviser automatisk til figuren efter pointen ("jf. figur 1"). To figurer står ved siden af hinanden.</p>
+            <p class="hj">Vælg op til to figurer blandt de valgte punkter i afsnit 2, 3 og 4. Teksten henviser automatisk til figuren efter pointen ("jf. figur 1"). To figurer står ved siden af hinanden.</p>
             <label class="opbasis" for="opfig0">Figur 1<select id="opfig0" data-i="0"></select></label>
             <label class="opbasis" for="opfig1">Figur 2<select id="opfig1" data-i="1"></select></label>
           </fieldset>
@@ -1230,16 +1230,22 @@
   }
 
   function opFigurValg(op, kode) {
-    // Kun de valgte opmærksomhedspunkter kan blive til figurer, så hver figur altid hører til en pointe i teksten.
-    const opm = op.punkter.filter(p => op.opm.has(p.key)).map(p => p.key);
-    const alle = opm.filter(x => !UDENKURVE.has(x));
-    const valg = [['ingen', alle.length ? 'Ingen figur' : 'Vælg et opmærksomhedspunkt først', '']];
-    alle.forEach(x => valg.push(['kort:' + x, `Danmarkskort: ${D.maal[x].navn}`, 'Danmarkskort med alle kommuner']));
-    alle.filter(x => D.maal[x].aar.length > 1).forEach(x => valg.push(['lin:' + x, `${D.maal[x].navn}: ${K[kode].navn} og ${D.maal[x].v['000'] ? 'hele landet' : 'medianen'}`, 'Udvikling over tid']));
+    // Kun pointer, der står i notatet (afsnit 2, 3 og 4), kan blive til figurer, så hver figur altid hører til en pointe i teksten.
+    // Et mål hører til det første afsnit, det står i; dér kommer "jf. figur".
+    const opm = op.punkter.filter(p => op.opm.has(p.key)).map(p => p.key).filter(x => !UDENKURVE.has(x));
+    const std = a => OP_STD.filter(g => g.afsnit === a && op.std.has(g.id)).flatMap(g => g.maal).filter(x => D.maal[x] && !UDENKURVE.has(x));
+    const set = new Set(), afs = [['2. Finansiel situation', std('finans')], ['3. Baggrundsinformation', std('baggrund')], ['4. Opmærksomhedspunkter', opm]]
+      .map(([t, ks]) => [t, ks.filter(x => !set.has(x) && set.add(x))]);
+    const alle = [...set];
+    const valg = [['ingen', alle.length ? 'Ingen figur' : 'Vælg et punkt i afsnit 2, 3 eller 4 først', '']];
+    afs.forEach(([t, ks]) => ks.forEach(x => {
+      valg.push(['kort:' + x, `Kort: ${D.maal[x].navn}`, t]);
+      if (D.maal[x].aar.length > 1) valg.push(['lin:' + x, `Udvikling: ${D.maal[x].navn}, ${K[kode].navn} og ${D.maal[x].v['000'] ? 'hele landet' : 'medianen'}`, t]);
+    }));
     const gyldig = new Set(valg.map(v => v[0]));
     if (!op.figs) op.figs = [null, 'ingen'];
     // En figur, hvis pointe er fravalgt, skifter til næste valgte pointe uden figur (eller ingen figur).
-    const fri = () => alle.find(x => !op.figs.some(f => f && f.split(':')[1] === x));
+    const fri = () => [...opm, ...alle].find(x => !op.figs.some(f => f && f.split(':')[1] === x));
     if (!op.figs[0] || !gyldig.has(op.figs[0]) || (op.figs[0] === 'ingen' && !op.fig0Ingen)) { op.figs[0] = 'ingen'; const x = fri(); op.figs[0] = x ? 'kort:' + x : 'ingen'; }
     if (!gyldig.has(op.figs[1])) { op.figs[1] = 'ingen'; const x = op.figs1Auto && fri(); op.figs[1] = x ? 'kort:' + x : 'ingen'; }
     // Figur 2 uden figur 1 rykker op, så nummereringen følger rækkefølgen.
@@ -1280,7 +1286,8 @@
     const figSpecs = op.figs.filter(f => f && f !== 'ingen');
     const figNr = new Map();
     figSpecs.forEach((f, i) => { const k = f.split(':')[1]; figNr.set(k, [...(figNr.get(k) || []), i + 1]); });
-    const jf = key => figNr.has(key) ? `, <i>jf. figur ${figNr.get(key).join(' og ')}</i>` : '';
+    const jfBrugt = new Set();  // henvisningen står kun ved målets første forekomst
+    const jf = key => figNr.has(key) && !jfBrugt.has(key) && jfBrugt.add(key) ? `, <i>jf. figur ${figNr.get(key).join(' og ')}</i>` : '';
     const figs = figSpecs.map((f, i) => { const x = opFigur(f, kode, i + 1); return typeof x === 'string' ? { html: x } : x; }).filter(f => f.html);
     const figHTML = figs.length > 1 ? `<div class="figpar">${figs.map(f => f.html).join('')}</div>` : figs.length ? figs[0].html : '';
 
@@ -1299,7 +1306,7 @@
     }
     // 2) og 3) standardinformationer som sætninger
     const saetninger = afsnit => OP_STD.filter(g => g.afsnit === afsnit && op.std.has(g.id)).flatMap(g => g.maal.filter(x => D.maal[x]))
-      .map(x => { const t = opSaetning(D.maal[x], x, kode, op.basis); if (t) brugt.add(D.maal[x].kilde); return t || ''; }).filter(Boolean);
+      .map(x => { const t = opSaetning(D.maal[x], x, kode, op.basis); if (t) brugt.add(D.maal[x].kilde); return t ? t.replace(/\.$/, jf(x) + '.') : ''; }).filter(Boolean);
     const fin = saetninger('finans').join(' ');
     let bag = saetninger('baggrund');
     if (bag.length && !reg && D.maal.taethed) {
