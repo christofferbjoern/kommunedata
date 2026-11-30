@@ -846,6 +846,25 @@ ny_opdeling("udgifter", "Nettodriftsudgifter efter hovedområde", "kr.", "Økono
             0, "sum", "Nettodriftsudgifter i alt",
             "Kommunernes nettodriftsudgifter pr. indbygger fordelt på hovedområder i den kommunale kontoplan, løbende priser.")
 
+# ---------- god retning for alle mål (bruges til kortfarver og pile) ----------
+# 1 = højere er bedre (grøn), -1 = lavere er bedre (grøn). Mål, der ikke er sat i maal-definitionen, får retning her.
+# Flere af dem er en vurdering; se README.
+RETNING = {
+    "bef": 1, "andel0_17": 1, "andel65": -1, "galder": -1, "frem_bef": 1, "frem_80": -1,
+    "areal": 1, "taethed": 1, "andel_indv": -1,
+    "andel_landbrug": -1, "andel_industri": 1, "andel_offentlig": -1, "erhvervsfaglig": 1,
+    "driftpr": -1, "budgetdriftpr": -1, "anlaegpr": 1, "skatpr": 1, "udligpr": -1,
+    "ng_service": -1, "ng_gaeld": -1, "ng_aeldre": 1, "ng_folkeskole": 1, "ng_dagtilbud": 1,
+    "ng_sundhed": 1, "ng_kultur": 1, "ng_transport": 1, "ng_arbejdsmarked": -1,
+    "andel_skov": 1, "andel_natur": 1, "andel_landbrugsjord": -1, "andel_bebygget": -1,
+    "pendling": -1, "gini": -1, "klassekvotient": -1, "anbragte": -1,
+    "hjemmehjaelp": 1, "plejehjem": 1, "traening": 1,
+    "boligareal": 1, "nybyggeri": 1, "biler": -1, "folkekirke": 1,
+}
+for key, r in RETNING.items():
+    if key in maal and not maal[key]["retning"]:
+        maal[key]["retning"] = r
+
 # ---------- pak målene ----------
 ud_maal = {}
 for key, m in maal.items():

@@ -56,6 +56,8 @@ Prøv siden lokalt med `python -m http.server -d site` og åbn http://localhost:
 
 **One pager:** Fanen bygger et notat på én side i browseren (`onepager()` i `app.js`). Opmærksomhedspunkterne er de ti mål, hvor kommunen ligger længst fra det valgte grundlag (mediankommunen, hele landet eller regionen), målt som forskel i placering blandt de 98 kommuner. Udskrift bruger A4 med egne regler under `@media print` i `style.css`.
 
+**Kortfarver:** Alle kort går fra mørkegrøn (mest positive) til mørkerød (mindst positive). Hvad der er godt, styres af feltet `retning` for hvert mål (1 = højere er bedre, -1 = lavere er bedre). For mål uden en oplagt retning er den sat i `RETNING` i `scripts/byg_site_data.py`, og flere af dem er en vurdering.
+
 **GitHub Pages:** Workflowet `hjemmeside.yml` lægger `site/` ud på https://christofferbjoern.github.io/kommunedata/, når noget i `site/` ændres, og efter hver dataopdatering. Det kræver én gang, at *Settings > Pages > Source* står på *GitHub Actions*.
 
 **Netlify:** Opret et nyt site fra dette repo. `netlify.toml` sætter publiceringsmappen til `site`, så der skal ikke angives byggekommando.
