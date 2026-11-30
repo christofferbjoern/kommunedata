@@ -401,3 +401,4 @@ td.nw { white-space: nowrap; }
 .opred { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .opred p { margin: 0; }
 @media print { .notat .afs[contenteditable] { outline: none !important; box-shadow: none !important; } }
+.notat .fkilde.fanm { margin-bottom: 0; } .notat .kortfig .fanm { grid-column: 1 / -1; }

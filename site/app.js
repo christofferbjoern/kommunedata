@@ -1282,7 +1282,8 @@
 
   function opFigur(spec, kode, nr) {
     const [t, key] = spec.split(':'); const m = D.maal[key]; if (!m) return '';
-    const kilde = `<p class="fkilde">Kilde: ${esc(m.kilde)}.</p>`;
+    const anm = (m.beskrivelse || '').trim();
+    const kilde = `${anm ? `<p class="fkilde fanm">Anm: ${esc(anm.replace(/\.?$/, '.'))}</p>` : ''}<p class="fkilde">Kilde: ${esc(m.kilde)}.</p>`;
     if (t === 'kort') {
       const aar = sidsteAar(m), kl = klasser(m, aar);
       const leg = kl.legend.map(([c, tx]) => `<span><i style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(tx)}</span>`).join('') + '<span><i class="na"></i>Ingen tal</span>';
