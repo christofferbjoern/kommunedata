@@ -338,7 +338,7 @@ td.nw { white-space: nowrap; }
 .notat .stdgr { break-inside: avoid; }
 .notat .stdgr h3 { margin-top: 6px; }
 .notat .kortfig { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px 20px; align-items: end; }
-.notat .kortfig figcaption { grid-column: 1 / -1; }
+.notat .kortfig figcaption, .notat .kortfig .fkilde { grid-column: 1 / -1; }
 .notat .kortfig .legend { display: grid; gap: 4px; }
 @media (max-width: 600px) { .notat .std { columns: 1; } .notat .kortfig { grid-template-columns: minmax(0, 1fr); } }
 /* to figurer ved siden af hinanden */

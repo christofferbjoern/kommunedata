@@ -1285,9 +1285,9 @@
     const kilde = `<p class="fkilde">Kilde: ${esc(m.kilde)}.</p>`;
     if (t === 'kort') {
       const aar = sidsteAar(m), kl = klasser(m, aar);
-      const leg = kl.legend.map(([c, tx]) => `<span><i style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(tx)}</span>`).join('') + '<span><i class="na"></i>Ingen tal</span>' + (retningTekst(m) ? `<span class="rt">${retningTekst(m)}</span>` : '');
+      const leg = kl.legend.map(([c, tx]) => `<span><i style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(tx)}</span>`).join('') + '<span><i class="na"></i>Ingen tal</span>';
       return `<figure class="opfig kortfig"><figcaption><b>Figur${nr ? ' ' + nr : ''}.</b> ${esc(m.navn)} i alle kommuner, ${aar}.</figcaption>
-        <div class="mapbox opkort">${kortSVG(k => kl.klasse(val(m, k, aar)), { sel: kode, label: `${m.navn} ${aar} pr. kommune` })}</div><div class="kortside"><div class="legend">${leg}</div>${kilde}</div></figure>`;
+        <div class="mapbox opkort">${kortSVG(k => kl.klasse(val(m, k, aar)), { sel: kode, label: `${m.navn} ${aar} pr. kommune` })}</div><div class="kortside"><div class="legend">${leg}</div></div>${kilde}</figure>`;
     }
     const rf = ref(m, erRegion(kode) ? REGK : KODER);
     const serier = [{ navn: K[kode].navn, farve: SERIE[0], vals: m.v[kode] || m.aar.map(() => null) }];
@@ -1376,16 +1376,13 @@
       return samme ? `${bind} ligger ${esc(opNavn(p.m))} også ${hl} ${tal}.` : `${opmSkift++ ? 'Omvendt' : 'Til gengæld'} ligger ${esc(opNavn(p.m))} ${hl} ${tal}.`;
     }).join(' ');
 
-    const kilder = [...new Set([...brugt].flatMap(k => k.match(/\b[A-ZÆØÅ]{2,}[A-Z0-9]*\d[A-Z0-9]*\b/g) || []))].join(', ');
     const tomt = !bud && !fin && !bag && !opm && !figHTML;
-    const dato = new Date().toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
     $('#notat').innerHTML = `
       <p class="ndok">Notat</p>
       <h1>Fakta om ${esc(fuldt)}</h1>
       ${tomt ? '<p class="muted">Vælg mindst ét punkt til venstre for at bygge notatet.</p>' : ''}
       ${[['budget', bud], ['finans', fin], ['baggrund', bag], ['opm', opm]].map(([a, t]) => opAfsnit(kode, a, t ? prik(t) : '')).join('')}
-      ${figHTML}
-      ${tomt ? '' : `<p class="nkilde">Kilder: ${kilder ? `Danmarks Statistik (${esc(kilder)})` : ''}${kilder && bud ? '; ' : ''}${bud ? `kommunens budgetaftale (${esc(b.kvalitet || 'aftaletekst')})` : ''}. Udkast samlet automatisk af Kommuneblik ${esc(dato)}.</p>`}`;
+      ${figHTML}`;
     figs.forEach(f => { if (f.id && $('#' + f.id)) linje($('#' + f.id), { aar: f.m.aar, serier: f.serier, m: f.m, skaler: true }); });
     opRedStatus(kode);
     requestAnimationFrame(() => {
