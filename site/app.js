@@ -1438,7 +1438,7 @@
         ${ibTxt('_medier', 'Sådan er udtalelserne udvalgt')}
       </div>
       <ol class="mliste" id="mliste"></ol>
-      <p class="small muted">Testudgave med ${har.length} kommuner: ${har.map(k => esc(K[k].navn)).join(', ')}. Opdateret ${esc(medDato({ dato: MEDIER.opdateret }))}. Udtalelserne er sammenfattet i egne ord, og citaterne er gengivet fra kilden. Tjek altid originalen via linket.</p>
+      <p class="small muted">${har.length < 98 ? `Mediedækning for ${har.length} af 98 kommuner indtil videre. ` : ''}Opdateret ${esc(medDato({ dato: MEDIER.opdateret }))}. Udtalelserne er sammenfattet i egne ord, og citaterne er gengivet fra kilden. Tjek altid originalen via linket.</p>
     </div></section>`;
     const tegn = () => {
       const vis = alle.filter(u => state.medF === 'alle' || u.type === state.medF)
