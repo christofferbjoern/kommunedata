@@ -277,7 +277,8 @@
         if (endTxt) g += `<text class="end" x="${x(eI) + 9}" y="${y(s0.vals[eI]) + 4}">${esc(endTxt)}</text>`;
       }
       g += `<g class="hov"></g><rect x="${padL - 6}" y="${padT}" width="${pw + 12}" height="${ph}" fill="transparent" class="hit"></rect>`;
-      fig.innerHTML = `<svg tabindex="0" role="img" aria-label="${esc(cfg.label || m.navn)}">${g}</svg>`;
+      // skaler: tegningen skalerer med figuren (bruges i notatet, så den også passer ved udskrift)
+      fig.innerHTML = `<svg tabindex="0" role="img" aria-label="${esc(cfg.label || m.navn)}"${cfg.skaler ? ` viewBox="0 0 ${W} ${H}"` : ''}>${g}</svg>`;
       const svg = fig.firstChild, hov = svg.querySelector('.hov');
       const vis = (i, cx, cy) => {
         cur = i;
@@ -1104,7 +1105,7 @@
     if (erRegion(kode) && op.basis === 'region') op.basis = 'land';
     if (op.kode !== kode) {
       op.kode = kode; op.punkter = opPunkter(kode, op.basis); op.budget = erRegion(kode) ? [] : opBudgetPunkter(D.budget2027[kode]);
-      op.opm = new Set(op.punkter.slice(0, 3).map(p => p.key)); op.bud = new Set(op.budget.filter(p => p.start).map(p => p.id)); op.fig = null;
+      op.opm = new Set(op.punkter.slice(0, 3).map(p => p.key)); op.bud = new Set(op.budget.filter(p => p.start).map(p => p.id)); op.figs = [null, 'ingen'];
     }
     return op;
   }
@@ -1135,7 +1136,9 @@
               : `<p class="hj">${reg ? 'Regionerne har ikke budgetaftaler i Kommuneblik. Vælg en kommune for at få budgetaftalen med.' : 'Vi har endnu ingen analyse af kommunens budgetaftale for 2027.'}</p>`}
           </fieldset>
           <fieldset><legend>Figur</legend>
-            <label class="opbasis" for="opfig">Figur, der understøtter en pointe<select id="opfig"></select></label>
+            <p class="hj">Vælg op til to figurer, der understøtter pointerne. To figurer står ved siden af hinanden.</p>
+            <label class="opbasis" for="opfig0">Figur 1<select id="opfig0" data-i="0"></select></label>
+            <label class="opbasis" for="opfig1">Figur 2<select id="opfig1" data-i="1"></select></label>
           </fieldset>
           <div class="opknap"><button type="button" id="opprint">Udskriv eller gem som PDF</button><button type="button" id="opkopi">Kopiér teksten</button></div>
         </form>
@@ -1148,7 +1151,7 @@
       else if (t.name === 'opm') t.checked ? op.opm.add(t.value) : op.opm.delete(t.value);
       else if (t.name === 'bud') t.checked ? op.bud.add(t.value) : op.bud.delete(t.value);
       else if (t.id === 'opbasis') { op.basis = t.value; store.set('opBasis', op.basis); op.kode = null; opState(kode); onepager(); return; }
-      else if (t.id === 'opfig') op.fig = t.value;
+      else if (t.dataset.i) op.figs[+t.dataset.i] = t.value;
       tegnNotat(kode);
     });
     $('#opprint').addEventListener('click', () => window.print());
@@ -1174,32 +1177,36 @@
     alle.forEach(x => valg.push(['kort:' + x, `Danmarkskort: ${D.maal[x].navn}`, 'Danmarkskort med alle kommuner']));
     alle.filter(x => D.maal[x].aar.length > 1).forEach(x => valg.push(['lin:' + x, `${D.maal[x].navn}: ${K[kode].navn} og ${D.maal[x].v['000'] ? 'hele landet' : 'medianen'}`, 'Udvikling over tid']));
     const gyldig = new Set(valg.map(v => v[0]));
-    if (!op.fig || !gyldig.has(op.fig)) op.fig = opm.length ? 'kort:' + opm[0] : 'ingen';
+    if (!op.figs) op.figs = [null, 'ingen'];
+    if (!op.figs[0] || !gyldig.has(op.figs[0])) op.figs[0] = opm.length ? 'kort:' + opm[0] : 'ingen';
+    if (!gyldig.has(op.figs[1])) op.figs[1] = 'ingen';
     return valg;
   }
 
-  function opFigur(spec, kode) {
+  function opFigur(spec, kode, nr) {
     const [t, key] = spec.split(':'); const m = D.maal[key]; if (!m) return '';
     const kilde = `<p class="fkilde">Kilde: ${esc(m.kilde)}.</p>`;
     if (t === 'kort') {
       const aar = sidsteAar(m), kl = klasser(m, aar);
       const leg = kl.legend.map(([c, tx]) => `<span><i style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(tx)}</span>`).join('') + '<span><i class="na"></i>Ingen tal</span>';
-      return `<figure class="opfig kortfig"><figcaption><b>Figur.</b> ${esc(m.navn)} i alle kommuner, ${aar}.${erRegion(kode) ? '' : ` ${esc(K[kode].navn)} har rød kant.`}</figcaption>
+      return `<figure class="opfig kortfig"><figcaption><b>Figur${nr ? ' ' + nr : ''}.</b> ${esc(m.navn)} i alle kommuner, ${aar}.${erRegion(kode) ? '' : ` ${esc(K[kode].navn)} har rød kant.`}</figcaption>
         <div class="mapbox opkort">${kortSVG(k => kl.klasse(val(m, k, aar)), { sel: kode, label: `${m.navn} ${aar} pr. kommune` })}</div><div class="kortside"><div class="legend">${leg}</div>${kilde}</div></figure>`;
     }
     const rf = ref(m, erRegion(kode) ? REGK : KODER);
     const serier = [{ navn: K[kode].navn, farve: SERIE[0], vals: m.v[kode] || m.aar.map(() => null) }];
     if (!SUM.has(key)) serier.push({ navn: rf.navn, farve: SERIE[1], vals: rf.vals });
-    return { html: `<figure class="opfig"><figcaption><b>Figur.</b> ${esc(m.navn)}, ${m.aar[0]}–${m.aar[m.aar.length - 1]}.</figcaption>${legendHTML(serier)}<div class="fig" id="opfiglin"></div>${kilde}</figure>`, m, serier };
+    const id = 'opfiglin' + (nr || 0);
+    return { html: `<figure class="opfig"><figcaption><b>Figur${nr ? ' ' + nr : ''}.</b> ${esc(m.navn)}, ${m.aar[0]}–${m.aar[m.aar.length - 1]}.</figcaption>${legendHTML(serier)}<div class="fig" id="${id}"></div>${kilde}</figure>`, m, serier, id };
   }
 
   function tegnNotat(kode) {
     const op = state.op, reg = erRegion(kode), navn = K[kode].navn, b = reg ? null : D.budget2027[kode];
     const valg = opFigurValg(op, kode);
-    const sel = $('#opfig');
-    const grp = {};
-    valg.forEach(([v, t, g]) => { (grp[g] = grp[g] || []).push(`<option value="${v}" ${v === op.fig ? 'selected' : ''}>${esc(t)}</option>`); });
-    sel.innerHTML = Object.entries(grp).map(([g, o]) => g ? `<optgroup label="${g}">${o.join('')}</optgroup>` : o.join('')).join('');
+    [0, 1].forEach(i => {
+      const grp = {};
+      valg.forEach(([v, t, g]) => { (grp[g] = grp[g] || []).push(`<option value="${v}" ${v === op.figs[i] ? 'selected' : ''}>${esc(t)}</option>`); });
+      $('#opfig' + i).innerHTML = Object.entries(grp).map(([g, o]) => g ? `<optgroup label="${g}">${o.join('')}</optgroup>` : o.join('')).join('');
+    });
     observers.forEach(o => o.disconnect()); observers = [];
 
     const brugt = new Set();
@@ -1210,9 +1217,11 @@
       const r = opRang(m, kode, aar), d = deltaTekst(m, kode, aar);
       return `<li><b>${esc(m.navn)}:</b> ${esc(fmt(v, m))} i ${aar}${bs && bs.v != null ? ` mod ${esc(fmt(bs.v, m))} ${esc(bs.tekst)}` : ''}${r ? ` (${r})` : ''}.${d ? ` ${esc(d)}.` : ''}</li>`;
     };
-    const figKey = op.fig && op.fig !== 'ingen' ? op.fig.split(':')[1] : null;
-    let fig = figKey ? opFigur(op.fig, kode) : '';
-    const figHTML = typeof fig === 'string' ? fig : fig.html;
+    // op til to figurer; to figurer står ved siden af hinanden i afsnittet med den første figurs pointe
+    const figSpecs = op.figs.filter(f => f && f !== 'ingen');
+    const figs = figSpecs.map((f, i) => { const x = opFigur(f, kode, figSpecs.length > 1 ? i + 1 : 0); return typeof x === 'string' ? { html: x } : x; }).filter(f => f.html);
+    const figKey = figSpecs.length ? figSpecs[0].split(':')[1] : null;
+    const figHTML = figs.length > 1 ? `<div class="figpar">${figs.map(f => f.html).join('')}</div>` : figs.length ? figs[0].html : '';
     const opmValgt = op.punkter.filter(p => op.opm.has(p.key));
     const figIOpm = figKey && opmValgt.some(p => p.key === figKey);
 
@@ -1244,7 +1253,7 @@
       ${!std && !figIOpm && figKey && !tomt ? figHTML : ''}
       ${bud ? `<section><h2>Budgetaftale 2027</h2>${bud.replace(/<div class="stdgr">/, '<div class="std"><div class="stdgr">')}${/class="stdgr"/.test(bud) ? '</div>' : ''}</section>` : ''}
       ${tomt ? '' : `<p class="nkilde">Kilder: ${kilder ? `Danmarks Statistik (${esc(kilder)})` : ''}${kilder && bud ? '; ' : ''}${bud ? `kommunens budgetaftale (${esc(b.kvalitet || 'aftaletekst')})` : ''}. Samlet automatisk af Kommuneblik.</p>`}`;
-    if (fig && typeof fig === 'object' && $('#opfiglin')) linje($('#opfiglin'), { aar: fig.m.aar, serier: fig.serier, m: fig.m });
+    figs.forEach(f => { if (f.id && $('#' + f.id)) linje($('#' + f.id), { aar: f.m.aar, serier: f.serier, m: f.m, skaler: true }); });
     requestAnimationFrame(() => {
       const n = $('#notat'); if (!n) return;
       // A4 med 14 og 16 mm margen giver et skriveområde på 178 x 269 mm; udskriften bruger 12,5 px mod 14,5 px på skærmen
