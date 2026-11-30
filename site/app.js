@@ -1135,7 +1135,7 @@
       const F = t => (vs.filter(y => y < t).length + vs.filter(y => y === t).length / 2) / vs.length;
       ud.push({ key: x, m, aar, v, b, z: (v - b.v) / spred, afst: Math.abs(F(v) - F(b.v)) });
     }
-    return ud.filter(p => p.z).sort((a, b) => b.afst - a.afst || Math.abs(b.z) - Math.abs(a.z)).slice(0, OP_ANTAL);
+    return ud.filter(p => p.z).sort((a, b) => b.afst - a.afst || Math.abs(b.z) - Math.abs(a.z));
   }
   function opBudgetPunkter(b) {
     if (!b) return [];
@@ -1151,7 +1151,7 @@
   }
 
   function opState(kode) {
-    const op = state.op || (state.op = { kode: null, std: new Set(store.get('opStd4', OP_STD_START)), basis: store.get('opBasis', 'land') });
+    const op = state.op || (state.op = { kode: null, std: new Set(store.get('opStd4', OP_STD_START)), basis: store.get('opBasis', 'land'), kat: 'alle' });
     if (erRegion(kode) && op.basis === 'region') op.basis = 'land';
     if (op.kode !== kode) {
       op.kode = kode; op.punkter = opPunkter(kode, op.basis); op.budget = erRegion(kode) ? [] : opBudgetPunkter(D.budget2027[kode]);
@@ -1164,6 +1164,9 @@
     setView('onepager');
     const kode = state.opKode && K[state.opKode] ? state.opKode : state.kode;
     const op = opState(kode), reg = erRegion(kode), navn = K[kode].navn;
+    if (op.kat !== 'alle' && !op.punkter.some(p => p.m.kategori === op.kat)) op.kat = 'alle';
+    const opVis = op.punkter.filter(p => op.kat === 'alle' || p.m.kategori === op.kat).slice(0, OP_ANTAL);
+    const opSkjult = [...op.opm].filter(x => !opVis.some(p => p.key === x)).length;
     if ($('#vaelg')) $('#vaelg').value = kode;
     const ck = (navnAttr, v, on, label, small) => `<label class="ck"><input type="checkbox" name="${navnAttr}" value="${esc(v)}" ${on ? 'checked' : ''}><span>${label}</span>${small ? `<small>${small}</small>` : ''}</label>`;
     const grupper = [...new Set(op.budget.map(p => p.gruppe))];
@@ -1185,9 +1188,11 @@
             ${OP_STD.filter(g => g.afsnit === 'baggrund' && g.maal.some(x => D.maal[x])).map(g => ck('std', g.id, op.std.has(g.id), esc(g.navn), esc(g.maal.filter(x => D.maal[x]).map(x => D.maal[x].navn).join(' · ')))).join('')}
           </fieldset>
           <fieldset><legend>4. Opmærksomhedspunkter</legend>
-            <p class="hj">De ${OP_ANTAL} mål, hvor ${esc(navn)} ligger længst fra sammenligningsgrundlaget, set i forhold til hvor meget kommunerne normalt spreder sig.</p>
+            <p class="hj">De ${opVis.length} mål${op.kat === 'alle' ? '' : ' inden for ' + esc(op.kat.toLowerCase())}, hvor ${esc(navn)} ligger længst fra sammenligningsgrundlaget, set i forhold til hvor meget kommunerne normalt spreder sig.</p>
+            <label class="opbasis" for="opkat">Kategori<select id="opkat">${['alle', ...KATEGORIER.filter(c => op.punkter.some(p => p.m.kategori === c))].map(c => `<option value="${c}" ${op.kat === c ? 'selected' : ''}>${c === 'alle' ? 'Alle' : esc(c)}</option>`).join('')}</select></label>
             <label class="opbasis" for="opbasis">Sammenlign med<select id="opbasis">${Object.entries(OP_BASIS).filter(([k]) => !(reg && k === 'region')).map(([k, t]) => `<option value="${k}" ${op.basis === k ? 'selected' : ''}>${reg && k === 'median' ? 'medianregionen' : t}</option>`).join('')}</select></label>
-            ${op.punkter.map(p => ck('opm', p.key, op.opm.has(p.key), `${esc(p.m.navn)} <span class="tag ${p.z > 0 ? 'hoej' : 'lav'}">${p.z > 0 ? 'højt' : 'lavt'}</span>`, `${esc(fmt(p.v, p.m))} mod ${esc(fmt(p.b.v, p.m))} ${esc(p.b.tekst)} · ${p.aar}`)).join('') || '<p class="muted small">Ingen mål at vælge imellem.</p>'}
+            ${opVis.map(p => ck('opm', p.key, op.opm.has(p.key), `${esc(p.m.navn)} <span class="tag ${p.z > 0 ? 'hoej' : 'lav'}">${p.z > 0 ? 'højt' : 'lavt'}</span>`, `${esc(fmt(p.v, p.m))} mod ${esc(fmt(p.b.v, p.m))} ${esc(p.b.tekst)} · ${p.aar}`)).join('') || '<p class="muted small">Ingen mål at vælge imellem.</p>'}
+            ${opSkjult ? `<p class="muted small">${opSkjult} valgt${opSkjult > 1 ? 'e' : ''} punkt${opSkjult > 1 ? 'er' : ''} fra andre kategorier er stadig med i notatet.</p>` : ''}
           </fieldset>
           <fieldset><legend>Figurer</legend>
             <p class="hj">Vælg op til to figurer, der understøtter pointerne. To figurer står ved siden af hinanden.</p>
@@ -1204,6 +1209,7 @@
       if (t.name === 'std') { t.checked ? op.std.add(t.value) : op.std.delete(t.value); store.set('opStd4', [...op.std]); }
       else if (t.name === 'opm') t.checked ? op.opm.add(t.value) : op.opm.delete(t.value);
       else if (t.name === 'bud') t.checked ? op.bud.add(t.value) : op.bud.delete(t.value);
+      else if (t.id === 'opkat') { op.kat = t.value; onepager(); return; }
       else if (t.id === 'opbasis') { op.basis = t.value; store.set('opBasis', op.basis); op.kode = null; opState(kode); onepager(); return; }
       else if (t.dataset.i) op.figs[+t.dataset.i] = t.value;
       tegnNotat(kode);
