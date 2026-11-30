@@ -184,30 +184,37 @@
     const inset = !opts.zoom && b ? `<rect class="inset" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="6"></rect>` : '';
     return `<svg viewBox="${vb.join(' ')}" role="img" aria-label="${esc(opts.label || 'Kort over kommunerne')}" preserveAspectRatio="xMidYMid meet">${inset}${paths}</svg>`;
   }
+  // Kortfarver: har målet en god retning (retning 1 = højt er godt, -1 = lavt er godt), går farverne fra mørkerød (mindst
+  // positive gruppe) over en lys midte til mørkegrøn (mest positive). Mål uden en god eller dårlig retning bruger den blå skala.
+  const GROENROED = ['rd2', 'rd1', 'mid', 'gr1', 'gr2'];
+  const kortFarve = (m, i) => m.retning > 0 ? GROENROED[i] : m.retning < 0 ? GROENROED[4 - i] : null;
+  const retningTekst = m => m.retning > 0 ? 'Grøn er bedst: højere er bedre.' : m.retning < 0 ? 'Grøn er bedst: lavere er bedre.' : '';
   function klasser(m, aar, koder = KODER) {
     const vs = vaerdier(m, aar, koder).map(x => x[1]);
     if (!vs.length) return { klasse: () => 'cna', legend: [] };
     if (koder === REGK) {  // fem regioner: én farve pr. region efter rang, forklaringen viser navn og værdi
       const sorteret = vaerdier(m, aar, koder).sort((a, b) => a[1] - b[1]);
-      const trin = new Map(sorteret.map(([, v], i) => [v, 'c' + Math.round(i * 4 / Math.max(1, sorteret.length - 1))]));
+      const trin = new Map(sorteret.map(([, v], i) => { const t = Math.round(i * 4 / Math.max(1, sorteret.length - 1)); return [v, kortFarve(m, t) || 'c' + t]; }));
       return { klasse: v => v == null ? 'cna' : trin.get(v) || 'cna', legend: sorteret.slice().reverse().map(([k, v]) => [trin.get(v), `${K[k].navn.replace('Region ', '')}: ${fmt(v, m)}`]) };
     }
     if (DIV.has(m.key) && vs.some(v => v < 0) && vs.some(v => v > 0)) {
       const neg = vs.filter(v => v < 0).map(Math.abs), pos = vs.filter(v => v > 0);
       const nb = 0.15 * (median(vs.map(Math.abs)) || 0);
       const mn = median(neg.filter(v => v > nb)) ?? nb, mp = median(pos.filter(v => v > nb)) ?? nb;
-      const kl = v => v == null ? 'cna' : Math.abs(v) <= nb ? 'd0' : v < 0 ? (-v > mn ? 'dn2' : 'dn1') : (v > mp ? 'dp2' : 'dp1');
+      const DIVK = ['dn2', 'dn1', 'd0', 'dp1', 'dp2'], fk = i => kortFarve(m, i) || DIVK[i];
+      const kl = v => v == null ? 'cna' : fk(Math.abs(v) <= nb ? 2 : v < 0 ? (-v > mn ? 0 : 1) : (v > mp ? 4 : 3));
       const f = v => fmt(v, m);
       return {
-        klasse: kl, legend: [['dn2', `under −${f(mn)}`], ['dn1', `−${f(mn)} til −${f(nb)}`], ['d0', `omkring 0 (±${f(nb)})`],
-          ['dp1', `${f(nb)} til ${f(mp)}`], ['dp2', `over ${f(mp)}`]]
+        klasse: kl, legend: [[fk(0), `under −${f(mn)}`], [fk(1), `−${f(mn)} til −${f(nb)}`], [fk(2), `omkring 0 (±${f(nb)})`],
+          [fk(3), `${f(nb)} til ${f(mp)}`], [fk(4), `over ${f(mp)}`]]
       };
     }
     const s = [...vs].sort((a, b) => a - b); const q = p => s[Math.min(s.length - 1, Math.floor(p * s.length))];
     const br = [q(.2), q(.4), q(.6), q(.8)];
-    const kl = v => v == null ? 'cna' : 'c' + br.filter(b => v >= b).length;
+    const fk = i => kortFarve(m, i) || 'c' + i;
+    const kl = v => v == null ? 'cna' : fk(br.filter(b => v >= b).length);
     const f = v => fmt(v, m);
-    return { klasse: kl, legend: [['c0', `under ${f(br[0])}`], ['c1', `${f(br[0])}–${f(br[1])}`], ['c2', `${f(br[1])}–${f(br[2])}`], ['c3', `${f(br[2])}–${f(br[3])}`], ['c4', `${f(br[3])} og derover`]] };
+    return { klasse: kl, legend: [[fk(0), `under ${f(br[0])}`], [fk(1), `${f(br[0])}–${f(br[1])}`], [fk(2), `${f(br[1])}–${f(br[2])}`], [fk(3), `${f(br[2])}–${f(br[3])}`], [fk(4), `${f(br[3])} og derover`]] };
   }
   function bindKort(box, m, aar, onClick, region = false) {
     const svg = box.querySelector('svg');
@@ -516,7 +523,7 @@
       alleArkLang(aar.map(Number), navne, k => U[k] ? aar.map(a => flet(U[k][a])) : null, 0, true),
       omArk('Hvad går driftsudgifterne til?', [['Figur', 'Nettodriftsudgifter pr. indbygger efter hovedområde'], ['Enhed', 'kr. pr. indbygger, løbende priser'], ['Kilde', 'DST REGK31 (regnskab)'], ['År', aarTxt(aar)], ['Forklaring', infoTekst('_udgifter')], ['Regionstal', REGTXT.sum]])] };
   }
-  const LYS = { c0: '#daf3fe', c1: '#9cd8f1', c2: '#3dafd8', c3: '#2176a8', c4: '#0f3b78', dn2: '#c00000', dn1: '#f6c2c1', d0: '#efefef', dp1: '#9cd8f1', dp2: '#2176a8', cna: '#e9e9e9' };
+  const LYS = { gr2: '#007059', gr1: '#32b699', mid: '#ecece6', rd1: '#ee8582', rd2: '#c00000', c0: '#daf3fe', c1: '#9cd8f1', c2: '#3dafd8', c3: '#2176a8', c4: '#0f3b78', dn2: '#c00000', dn1: '#f6c2c1', d0: '#efefef', dp1: '#9cd8f1', dp2: '#2176a8', cna: '#e9e9e9' };
   async function kortPNG(svg, titel, legend, kilde) {
     try {
       const vb = svg.getAttribute('viewBox').split(/\s+/).map(Number);
@@ -677,7 +684,7 @@
       `<button class="zoom" id="zoom" aria-pressed="${state.zoom}">${state.zoom ? 'Hele landet' : 'Zoom ind på hovedstaden'}</button>`;
     bindKort(box, m, aar, k => { location.hash = 'kommune-' + k; });
     $('#zoom').addEventListener('click', () => { state.zoom = !state.zoom; tegnKort(); });
-    $('#klegend').innerHTML = kl.legend.map(([c, t]) => `<span><i class="${c}" style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(t)}</span>`).join('') + `<span><i class="na"></i>Ingen tal</span>`;
+    $('#klegend').innerHTML = kl.legend.map(([c, t]) => `<span><i class="${c}" style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(t)}</span>`).join('') + `<span><i class="na"></i>Ingen tal</span>` + (retningTekst(m) ? `<span class="rt">${retningTekst(m)}</span>` : '');
     const vs = vaerdier(m, aar).sort((a, b) => b[1] - a[1]);
     const lo = Math.min(0, ...vs.map(x => x[1])), hi = Math.max(0, ...vs.map(x => x[1])), med = median(vs.map(x => x[1]));
     $('#kinfo').innerHTML = ibTxt(state.kortMaal);
@@ -922,7 +929,7 @@
     const box = $('#rgkort');
     box.innerHTML = kortSVG(k => kl.klasse(val(m, K[k].regkode, aar)), { fokus: true, label: `${m.navn} ${aar} pr. region` });
     bindKort(box, m, aar, k => { location.hash = 'region-' + K[k].regkode; }, true);
-    $('#rglegend').innerHTML = kl.legend.map(([c, t]) => `<span><i class="${c}" style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(t)}</span>`).join('');
+    $('#rglegend').innerHTML = kl.legend.map(([c, t]) => `<span><i class="${c}" style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(t)}</span>`).join('') + (retningTekst(m) ? `<span class="rt">${retningTekst(m)}</span>` : '');
     const vs = vaerdier(m, aar, REGK).sort((a, b) => b[1] - a[1]);
     const lo = Math.min(0, ...vs.map(x => x[1])), hi = Math.max(0, ...vs.map(x => x[1]));
     const land = refVal(m, aar, REGK), landNavn = m.v['000'] ? 'hele landet' : 'medianregionen';
@@ -1188,8 +1195,8 @@
     const kilde = `<p class="fkilde">Kilde: ${esc(m.kilde)}.</p>`;
     if (t === 'kort') {
       const aar = sidsteAar(m), kl = klasser(m, aar);
-      const leg = kl.legend.map(([c, tx]) => `<span><i style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(tx)}</span>`).join('') + '<span><i class="na"></i>Ingen tal</span>';
-      return `<figure class="opfig kortfig"><figcaption><b>Figur${nr ? ' ' + nr : ''}.</b> ${esc(m.navn)} i alle kommuner, ${aar}.${erRegion(kode) ? '' : ` ${esc(K[kode].navn)} har rød kant.`}</figcaption>
+      const leg = kl.legend.map(([c, tx]) => `<span><i style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(tx)}</span>`).join('') + '<span><i class="na"></i>Ingen tal</span>' + (retningTekst(m) ? `<span class="rt">${retningTekst(m)}</span>` : '');
+      return `<figure class="opfig kortfig"><figcaption><b>Figur${nr ? ' ' + nr : ''}.</b> ${esc(m.navn)} i alle kommuner, ${aar}.${erRegion(kode) ? '' : ` ${esc(K[kode].navn)} har sort kant.`}</figcaption>
         <div class="mapbox opkort">${kortSVG(k => kl.klasse(val(m, k, aar)), { sel: kode, label: `${m.navn} ${aar} pr. kommune` })}</div><div class="kortside"><div class="legend">${leg}</div>${kilde}</div></figure>`;
     }
     const rf = ref(m, erRegion(kode) ? REGK : KODER);
@@ -1270,6 +1277,7 @@
       <p>Tallene hentes automatisk fra Danmarks Statistiks Statistikbank hver mandag via et GitHub-job og samles til denne side med scriptet <code>scripts/byg_site_data.py</code>. Budgetaftalerne for 2027 er indsamlet fra kommunernes hjemmesider og uploads og analyseret tekst for tekst.</p>
       <p class="muted small">Beløb er i løbende priser. Pr. indbygger-tal bruger befolkningen 1. januar samme år. Landstal er summen for hele landet; hvor DST ikke giver et landstal, sammenlignes med mediankommunen.</p>
       <p class="muted small">Regionstallene kommer fra de samme tabeller. Hvor en tabel kun har kommunetal, er antal lagt sammen og andele vægtet sammen fra kommunerne; kolonnen Region viser, hvordan. Økonomital for en region gælder kommunerne i regionen, ikke regionsrådets egen økonomi.</p>
+      <p class="muted small">Kortene går fra mørkegrøn for den mest positive gruppe til mørkerød for den mindst positive, når målet har en klar god retning (fx høj erhvervsindkomst, lav ledighed eller høj befolkningstilvækst). Mål uden en god eller dårlig retning, fx andelen af ældre eller arealet med skov, vises i en blå skala fra lys til mørk.</p>
       <p class="small">Klik på <span class="ib" aria-hidden="true">i</span> ved et mål for at læse, hvad tallet dækker over, og hvordan det er opgjort.</p>
       <div class="scroll"><table><thead><tr><th>Mål</th><th>Emne</th><th>År</th><th>Kilde</th><th>Region</th><th>Definition</th></tr></thead><tbody>
       ${maalListe().map(x => { const m = D.maal[x]; return `<tr><td>${esc(m.navn)}${ib(x)}</td><td>${esc(m.kategori)}</td><td class="num">${m.aar[0]}–${m.aar[m.aar.length - 1]}</td><td>${esc(m.kilde)}</td><td>${{ dst: 'DST', sum: 'Lagt sammen', vaegt: 'Vægtet' }[m.region] || '–'}</td><td class="small">${esc(m.beskrivelse || '')}</td></tr>`; }).join('')}
@@ -1280,7 +1288,7 @@
       ${Object.entries(D.opdelinger).map(([x, o]) => `<tr><td>${esc(o.navn)}${ib(x)}</td><td>${esc(o.kategori)}</td><td class="num">${o.aar[0]}–${o.aar[o.aar.length - 1]}</td><td>${esc(o.kilde)}</td><td class="small">${esc(o.dele.join(', '))}</td></tr>`).join('')}
       </tbody></table></div>
       <h3 style="margin-top:24px">Hvad er nyt</h3>
-      <ul><li>One pager: et udkast til et notat på én side om en kommune. Vælg standardinformationer, opmærksomhedspunkter (hvor kommunen skiller sig mest ud) og punkter fra budgetaftalen, tilføj et kort eller en figur, og udskriv eller kopiér teksten.</li><li>Hent som Excel: alle figurer og kort kan hentes med tallene for hele landet, de fem regioner og alle 98 kommuner i alle år, og med figuren tegnet som et rigtigt Excel-diagram ud fra tallene i arket.</li><li>De fem regioner med tal fra de samme tabeller: egen side, profil for hver region, sammenligning og rangliste.</li><li>Opdelte figurer som stablede søjler eller linjer: befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og udgifter.</li><li>Infotegn ved alle tal og figurer, der forklarer, hvad målet dækker over.</li><li>Budgetaftaler 2027 for ${Object.keys(D.budget2027).length} kommuner med prioriteter, besparelser, finansiering og skat.</li><li>Kort over alle kommuner med valgfrit mål og zoom på hovedstaden.</li><li>Erhverv: hvor borgerne arbejder, fordelt på 10 brancher.</li><li>Kommunale nøgletal: udgifter pr. ældre, pr. elev, pr. 0-10-årig, gæld og service.</li><li>Nye emner fra Danmarks Statistik: befolkningsfremskrivning til 2050, arealdække, pendling, offentligt forsørgede, arbejdspladser, nye firmaer, lavindkomst og ulighed, klassestørrelse, anbragte børn, ældrepleje, anmeldte forbrydelser, boliger, biler og elbiler, idræt, folkekirken og kommunalvalg.</li><li>Sammenligning af op til tre kommuner og ranglister for alle mål.</li></ul>
+      <ul><li>Kortene er farvet fra mørkegrøn (mest positive) til mørkerød (mindst positive) efter, hvad der er godt for det enkelte mål.</li><li>One pager: et udkast til et notat på én side om en kommune. Vælg standardinformationer, opmærksomhedspunkter (hvor kommunen skiller sig mest ud) og punkter fra budgetaftalen, tilføj et kort eller en figur, og udskriv eller kopiér teksten.</li><li>Hent som Excel: alle figurer og kort kan hentes med tallene for hele landet, de fem regioner og alle 98 kommuner i alle år, og med figuren tegnet som et rigtigt Excel-diagram ud fra tallene i arket.</li><li>De fem regioner med tal fra de samme tabeller: egen side, profil for hver region, sammenligning og rangliste.</li><li>Opdelte figurer som stablede søjler eller linjer: befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og udgifter.</li><li>Infotegn ved alle tal og figurer, der forklarer, hvad målet dækker over.</li><li>Budgetaftaler 2027 for ${Object.keys(D.budget2027).length} kommuner med prioriteter, besparelser, finansiering og skat.</li><li>Kort over alle kommuner med valgfrit mål og zoom på hovedstaden.</li><li>Erhverv: hvor borgerne arbejder, fordelt på 10 brancher.</li><li>Kommunale nøgletal: udgifter pr. ældre, pr. elev, pr. 0-10-årig, gæld og service.</li><li>Nye emner fra Danmarks Statistik: befolkningsfremskrivning til 2050, arealdække, pendling, offentligt forsørgede, arbejdspladser, nye firmaer, lavindkomst og ulighed, klassestørrelse, anbragte børn, ældrepleje, anmeldte forbrydelser, boliger, biler og elbiler, idræt, folkekirken og kommunalvalg.</li><li>Sammenligning af op til tre kommuner og ranglister for alle mål.</li></ul>
     </div></section>`;
   }
 
