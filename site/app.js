@@ -1031,6 +1031,229 @@
     tegn();
   }
 
+  /* ---------- one pager: et notat om én kommune, bygget af afkrydsede punkter ---------- */
+  const OP_STD = [
+    { id: 'befolkning', navn: 'Befolkning og befolkningsudvikling', maal: ['bef', 'vaekst', 'frem_vaekst'] },
+    { id: 'alder', navn: 'Alderssammensætning', maal: ['andel0_17', 'andel65', 'galder'] },
+    { id: 'indkomst', navn: 'Erhvervsindkomst', maal: ['erhvervsindk', 'dispindk'] },
+    { id: 'beskaeftigelse', navn: 'Beskæftigelse og ledighed', maal: ['beskfrek', 'ledighed'] },
+    { id: 'forsorg', navn: 'Offentlig forsørgelse', maal: ['offforsorg', 'foertidspension'] },
+    { id: 'uddannelse', navn: 'Uddannelse', maal: ['videregaaende', 'grundskole'] },
+    { id: 'oekonomi', navn: 'Kommunens økonomi', maal: ['driftpr', 'ng_service', 'ng_gaeld'] },
+    { id: 'skat', navn: 'Skat', maal: ['skattepct', 'grundskyld'] }
+  ];
+  const OP_STD_START = ['befolkning', 'indkomst', 'beskaeftigelse', 'uddannelse'];
+  const OP_UDEN = new Set([...SUM, 'budgetdriftpr']);  // størrelser og dubletter giver ikke mening som "skiller sig ud"
+  const OP_BASIS = { median: 'mediankommunen', land: 'hele landet', region: 'regionen' };
+  const OP_ANTAL = 10;  // antal opmærksomhedspunkter, man kan vælge imellem
+  const OP_PRINTFAKTOR = 0.6;  // skærm til udskrift, justeret efter test af udskrift
+
+  function deltaTekst(m, kode, aar) {
+    const c = aendring(m, kode, aar); if (!c || !isFinite(c.d)) return '';
+    const sign = c.d > 0 ? '+' : c.d < 0 ? '−' : '±';
+    const t = c.pp ? `${sign}${nf(m.decimaler || 1).format(Math.abs(c.d))}${pctEnhed(m) ? ' point' : ''}` : `${sign}${nf(1).format(Math.abs(c.d))} %`;
+    return `${t} siden ${c.fra}`;
+  }
+  function opBasis(m, kode, aar, basis) {
+    const reg = erRegion(kode);
+    if (basis === 'region' && !reg && K[kode].regkode) {
+      const v = val(m, K[kode].regkode, aar);
+      if (v != null) return { v, tekst: `i ${K[K[kode].regkode].navn}` };
+    }
+    if (basis !== 'median') { const v = val(m, '000', aar); if (v != null) return { v, tekst: 'i hele landet' }; }
+    return { v: median(vaerdier(m, aar, reg ? REGK : KODER).map(x => x[1])), tekst: reg ? 'i medianregionen' : 'i mediankommunen' };
+  }
+  function opRang(m, kode, aar) {
+    const r = rang(m, kode, aar); if (!r) return '';
+    const [n, N] = r;
+    if (n === 1) return `højest af alle ${N}`;
+    if (n === N) return `lavest af alle ${N}`;
+    return n <= N / 2 ? `nr. ${n} af ${N} fra toppen` : `nr. ${N - n + 1} af ${N} fra bunden`;
+  }
+  // de mål, hvor området ligger længst fra sammenligningsgrundlaget. Afstanden måles i placering blandt de 98 kommuner
+  // (hvor stor en andel af kommunerne ligger mellem området og grundlaget), så skæve fordelinger som befolkningstæthed
+  // ikke fylder for meget. Ved lige afstand vinder det mål, hvor forskellen er størst i forhold til spredningen.
+  function opPunkter(kode, basis) {
+    const ud = [];
+    for (const x of maalListe()) {
+      if (OP_UDEN.has(x)) continue;
+      const m = D.maal[x]; const [aar, v] = seneste(m, kode); if (aar == null) continue;
+      const vs = vaerdier(m, aar).map(y => y[1]); if (vs.length < 50) continue;
+      const med = median(vs), spred = median(vs.map(y => Math.abs(y - med))) * 1.4826; if (!spred) continue;
+      const b = opBasis(m, kode, aar, basis); if (b.v == null) continue;
+      const F = t => (vs.filter(y => y < t).length + vs.filter(y => y === t).length / 2) / vs.length;
+      ud.push({ key: x, m, aar, v, b, z: (v - b.v) / spred, afst: Math.abs(F(v) - F(b.v)) });
+    }
+    return ud.filter(p => p.z).sort((a, b) => b.afst - a.afst || Math.abs(b.z) - Math.abs(a.z)).slice(0, OP_ANTAL);
+  }
+  function opBudgetPunkter(b) {
+    if (!b) return [];
+    const p = [];
+    if (b.resume) p.push({ id: 'resume', gruppe: 'Overblik', tekst: b.resume, start: true });
+    if ((b.partier || []).length) p.push({ id: 'partier', gruppe: 'Overblik', tekst: `Aftalen er indgået af ${b.partier.join(', ').replace(/, ([^,]*)$/, ' og $1')}.`, start: false });
+    (b.prioriteter || []).forEach((t, i) => p.push({ id: 'p' + i, gruppe: 'Prioriteter', tekst: t, start: i < 3 }));
+    (b.besparelser || []).forEach((t, i) => p.push({ id: 's' + i, gruppe: 'Besparelser', tekst: t, start: i < 2 }));
+    (b.finansiering || []).forEach((t, i) => p.push({ id: 'f' + i, gruppe: 'Finansiering', tekst: t, start: false }));
+    if (b.skat) p.push({ id: 'skat', gruppe: 'Skat og klima', tekst: 'Skat: ' + b.skat, start: !/^ikke nævnt/i.test(b.skat) });
+    if (b.klima && !/^ikke nævnt/i.test(b.klima)) p.push({ id: 'klima', gruppe: 'Skat og klima', tekst: 'Klima: ' + b.klima, start: false });
+    return p;
+  }
+
+  function opState(kode) {
+    const op = state.op || (state.op = { kode: null, std: new Set(store.get('opStd', OP_STD_START)), basis: store.get('opBasis', 'land') });
+    if (erRegion(kode) && op.basis === 'region') op.basis = 'land';
+    if (op.kode !== kode) {
+      op.kode = kode; op.punkter = opPunkter(kode, op.basis); op.budget = erRegion(kode) ? [] : opBudgetPunkter(D.budget2027[kode]);
+      op.opm = new Set(op.punkter.slice(0, 3).map(p => p.key)); op.bud = new Set(op.budget.filter(p => p.start).map(p => p.id)); op.fig = null;
+    }
+    return op;
+  }
+
+  function onepager() {
+    setView('onepager');
+    const kode = state.opKode && K[state.opKode] ? state.opKode : state.kode;
+    const op = opState(kode), reg = erRegion(kode), navn = K[kode].navn;
+    if ($('#vaelg')) $('#vaelg').value = kode;
+    const ck = (navnAttr, v, on, label, small) => `<label class="ck"><input type="checkbox" name="${navnAttr}" value="${esc(v)}" ${on ? 'checked' : ''}><span>${label}</span>${small ? `<small>${small}</small>` : ''}</label>`;
+    const grupper = [...new Set(op.budget.map(p => p.gruppe))];
+    main.innerHTML = `<section class="band"><div class="wrap">
+      <h2 class="op-titel">One pager: ${esc(navn)}</h2>
+      <p class="muted op-intro">Vælg, hvad notatet skal indeholde. Notatet til højre bygges med det samme ud fra dine valg. Skift kommune i feltet "Vælg område" øverst.</p>
+      <div class="op">
+        <form class="opvalg" id="opvalg" aria-label="Indhold i notatet" onsubmit="return false">
+          <fieldset><legend>Standardinformationer</legend>
+            <p class="hj">Faste nøgletal om ${reg ? 'regionen' : 'kommunen'}.</p>
+            ${OP_STD.filter(g => g.maal.some(x => D.maal[x])).map(g => ck('std', g.id, op.std.has(g.id), esc(g.navn), esc(g.maal.filter(x => D.maal[x]).map(x => D.maal[x].navn).join(' · ')))).join('')}
+          </fieldset>
+          <fieldset><legend>Opmærksomhedspunkter</legend>
+            <p class="hj">De ${OP_ANTAL} mål, hvor ${esc(navn)} ligger længst fra sammenligningsgrundlaget, set i forhold til hvor meget kommunerne normalt spreder sig.</p>
+            <label class="opbasis" for="opbasis">Sammenlign med<select id="opbasis">${Object.entries(OP_BASIS).filter(([k]) => !(reg && k === 'region')).map(([k, t]) => `<option value="${k}" ${op.basis === k ? 'selected' : ''}>${reg && k === 'median' ? 'medianregionen' : t}</option>`).join('')}</select></label>
+            ${op.punkter.map(p => ck('opm', p.key, op.opm.has(p.key), `${esc(p.m.navn)} <span class="tag ${p.z > 0 ? 'hoej' : 'lav'}">${p.z > 0 ? 'højt' : 'lavt'}</span>`, `${esc(fmt(p.v, p.m))} mod ${esc(fmt(p.b.v, p.m))} ${esc(p.b.tekst)} · ${p.aar}`)).join('') || '<p class="muted small">Ingen mål at vælge imellem.</p>'}
+          </fieldset>
+          <fieldset><legend>Budgetaftale 2027</legend>
+            ${op.budget.length ? `<p class="hj">Punkter fra kommunens budgetaftale for ${esc(D.budget2027[kode].budgetaar || '2027')}.</p>${grupper.map(gr => `<h4>${esc(gr)}</h4>${op.budget.filter(p => p.gruppe === gr).map(p => ck('bud', p.id, op.bud.has(p.id), esc(p.tekst))).join('')}`).join('')}`
+              : `<p class="hj">${reg ? 'Regionerne har ikke budgetaftaler i Kommuneblik. Vælg en kommune for at få budgetaftalen med.' : 'Vi har endnu ingen analyse af kommunens budgetaftale for 2027.'}</p>`}
+          </fieldset>
+          <fieldset><legend>Figur</legend>
+            <label class="opbasis" for="opfig">Figur, der understøtter en pointe<select id="opfig"></select></label>
+          </fieldset>
+          <div class="opknap"><button type="button" id="opprint">Udskriv eller gem som PDF</button><button type="button" id="opkopi">Kopiér teksten</button></div>
+        </form>
+        <div class="opside"><p class="small muted" id="opstatus" aria-live="polite"></p><article class="notat" id="notat" aria-label="Notat om ${esc(navn)}"></article></div>
+      </div></div></section>`;
+    const form = $('#opvalg');
+    form.addEventListener('change', e => {
+      const t = e.target;
+      if (t.name === 'std') { t.checked ? op.std.add(t.value) : op.std.delete(t.value); store.set('opStd', [...op.std]); }
+      else if (t.name === 'opm') t.checked ? op.opm.add(t.value) : op.opm.delete(t.value);
+      else if (t.name === 'bud') t.checked ? op.bud.add(t.value) : op.bud.delete(t.value);
+      else if (t.id === 'opbasis') { op.basis = t.value; store.set('opBasis', op.basis); op.kode = null; opState(kode); onepager(); return; }
+      else if (t.id === 'opfig') op.fig = t.value;
+      tegnNotat(kode);
+    });
+    $('#opprint').addEventListener('click', () => window.print());
+    $('#opkopi').addEventListener('click', async e => {
+      const b = e.currentTarget, kopi = $('#notat').cloneNode(true);
+      kopi.querySelectorAll('figure').forEach(f => f.remove());
+      const html = kopi.innerHTML, tekst = kopi.innerText;
+      try {
+        if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([tekst], { type: 'text/plain' }) })]);
+        else await navigator.clipboard.writeText(tekst);
+        b.textContent = 'Kopieret';
+      } catch (err) { b.textContent = 'Kunne ikke kopiere'; }
+      setTimeout(() => { b.textContent = 'Kopiér teksten'; }, 2000);
+    });
+    tegnNotat(kode);
+  }
+
+  function opFigurValg(op, kode) {
+    const std = OP_STD.filter(g => op.std.has(g.id)).flatMap(g => g.maal).filter(x => D.maal[x] && !UDENKURVE.has(x));
+    const opm = op.punkter.filter(p => op.opm.has(p.key)).map(p => p.key);
+    const alle = [...new Set([...opm, ...std])];
+    const valg = [['ingen', 'Ingen figur', '']];
+    alle.forEach(x => valg.push(['kort:' + x, `Danmarkskort: ${D.maal[x].navn}`, 'Danmarkskort med alle kommuner']));
+    alle.filter(x => D.maal[x].aar.length > 1).forEach(x => valg.push(['lin:' + x, `${D.maal[x].navn}: ${K[kode].navn} og ${D.maal[x].v['000'] ? 'hele landet' : 'medianen'}`, 'Udvikling over tid']));
+    const gyldig = new Set(valg.map(v => v[0]));
+    if (!op.fig || !gyldig.has(op.fig)) op.fig = opm.length ? 'kort:' + opm[0] : 'ingen';
+    return valg;
+  }
+
+  function opFigur(spec, kode) {
+    const [t, key] = spec.split(':'); const m = D.maal[key]; if (!m) return '';
+    const kilde = `<p class="fkilde">Kilde: ${esc(m.kilde)}.</p>`;
+    if (t === 'kort') {
+      const aar = sidsteAar(m), kl = klasser(m, aar);
+      const leg = kl.legend.map(([c, tx]) => `<span><i style="background:var(--${c.replace(/^c/, 'q')})"></i>${esc(tx)}</span>`).join('') + '<span><i class="na"></i>Ingen tal</span>';
+      return `<figure class="opfig kortfig"><figcaption><b>Figur.</b> ${esc(m.navn)} i alle kommuner, ${aar}.${erRegion(kode) ? '' : ` ${esc(K[kode].navn)} har rød kant.`}</figcaption>
+        <div class="mapbox opkort">${kortSVG(k => kl.klasse(val(m, k, aar)), { sel: kode, label: `${m.navn} ${aar} pr. kommune` })}</div><div class="kortside"><div class="legend">${leg}</div>${kilde}</div></figure>`;
+    }
+    const rf = ref(m, erRegion(kode) ? REGK : KODER);
+    const serier = [{ navn: K[kode].navn, farve: SERIE[0], vals: m.v[kode] || m.aar.map(() => null) }];
+    if (!SUM.has(key)) serier.push({ navn: rf.navn, farve: SERIE[1], vals: rf.vals });
+    return { html: `<figure class="opfig"><figcaption><b>Figur.</b> ${esc(m.navn)}, ${m.aar[0]}–${m.aar[m.aar.length - 1]}.</figcaption>${legendHTML(serier)}<div class="fig" id="opfiglin"></div>${kilde}</figure>`, m, serier };
+  }
+
+  function tegnNotat(kode) {
+    const op = state.op, reg = erRegion(kode), navn = K[kode].navn, b = reg ? null : D.budget2027[kode];
+    const valg = opFigurValg(op, kode);
+    const sel = $('#opfig');
+    const grp = {};
+    valg.forEach(([v, t, g]) => { (grp[g] = grp[g] || []).push(`<option value="${v}" ${v === op.fig ? 'selected' : ''}>${esc(t)}</option>`); });
+    sel.innerHTML = Object.entries(grp).map(([g, o]) => g ? `<optgroup label="${g}">${o.join('')}</optgroup>` : o.join('')).join('');
+    observers.forEach(o => o.disconnect()); observers = [];
+
+    const brugt = new Set();
+    const linjeTxt = (m, x) => {
+      const [aar, v] = seneste(m, kode); if (aar == null) return '';
+      brugt.add(m.kilde);
+      const bs = SUM.has(x) ? null : opBasis(m, kode, aar, op.basis);
+      const r = opRang(m, kode, aar), d = deltaTekst(m, kode, aar);
+      return `<li><b>${esc(m.navn)}:</b> ${esc(fmt(v, m))} i ${aar}${bs && bs.v != null ? ` mod ${esc(fmt(bs.v, m))} ${esc(bs.tekst)}` : ''}${r ? ` (${r})` : ''}.${d ? ` ${esc(d)}.` : ''}</li>`;
+    };
+    const figKey = op.fig && op.fig !== 'ingen' ? op.fig.split(':')[1] : null;
+    let fig = figKey ? opFigur(op.fig, kode) : '';
+    const figHTML = typeof fig === 'string' ? fig : fig.html;
+    const opmValgt = op.punkter.filter(p => op.opm.has(p.key));
+    const figIOpm = figKey && opmValgt.some(p => p.key === figKey);
+
+    const std = OP_STD.filter(g => op.std.has(g.id)).map(g => {
+      const li = g.maal.filter(x => D.maal[x]).map(x => linjeTxt(D.maal[x], x)).join('');
+      return li ? `<div class="stdgr"><h3>${esc(g.navn)}</h3><ul>${li}</ul></div>` : '';
+    }).join('');
+    const opm = opmValgt.map(p => {
+      brugt.add(p.m.kilde); const r = opRang(p.m, kode, p.aar);
+      return `<li><b>${esc(p.m.navn)} ligger ${p.z > 0 ? 'højt' : 'lavt'}:</b> ${esc(fmt(p.v, p.m))} i ${p.aar} mod ${esc(fmt(p.b.v, p.m))} ${esc(p.b.tekst)}${r ? ` (${r})` : ''}.</li>`;
+    }).join('');
+    const budP = op.budget.filter(p => op.bud.has(p.id));
+    const bud = [...new Set(budP.map(p => p.gruppe))].map(gr => {
+      const ps = budP.filter(p => p.gruppe === gr);
+      return gr === 'Overblik' ? ps.map(p => `<p>${esc(p.tekst)}</p>`).join('') : `<div class="stdgr"><h3>${esc(gr)}</h3><ul>${ps.map(p => `<li>${esc(p.tekst)}</li>`).join('')}</ul></div>`;
+    }).join('');
+
+    const bef = D.maal.bef ? seneste(D.maal.bef, kode) : [null, null];
+    const dato = new Date().toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
+    const kilder = [...new Set([...brugt].flatMap(k => k.match(/\b[A-ZÆØÅ]{2,}[A-Z0-9]*\d[A-Z0-9]*\b/g) || []))].join(', ');
+    const tomt = !std && !opm && !bud;
+    $('#notat').innerHTML = `
+      <p class="kicker">Notat · udkast</p>
+      <h1>${esc(navn)}</h1>
+      <p class="meta">${reg ? 'Region' : esc(K[kode].region || '')}${bef[0] ? ` · ${esc(nf(0).format(bef[1]))} indbyggere (1. januar ${bef[0]})` : ''} · ${esc(dato)}</p>
+      ${tomt ? '<p class="muted">Vælg mindst ét punkt til venstre for at bygge notatet.</p>' : ''}
+      ${std ? `<section><h2>Standardinformationer</h2><div class="std">${std}</div>${figKey && !figIOpm ? figHTML : ''}</section>` : ''}
+      ${opm ? `<section><h2>Opmærksomhedspunkter</h2><p>Her skiller ${esc(navn)} sig mest ud fra ${esc(op.basis === 'region' && !reg ? 'regionen' : reg && op.basis === 'median' ? 'medianregionen' : OP_BASIS[op.basis])}.</p><ul>${opm}</ul>${figIOpm ? figHTML : ''}</section>` : ''}
+      ${!std && !figIOpm && figKey && !tomt ? figHTML : ''}
+      ${bud ? `<section><h2>Budgetaftale 2027</h2>${bud.replace(/<div class="stdgr">/, '<div class="std"><div class="stdgr">')}${/class="stdgr"/.test(bud) ? '</div>' : ''}</section>` : ''}
+      ${tomt ? '' : `<p class="nkilde">Kilder: ${kilder ? `Danmarks Statistik (${esc(kilder)})` : ''}${kilder && bud ? '; ' : ''}${bud ? `kommunens budgetaftale (${esc(b.kvalitet || 'aftaletekst')})` : ''}. Samlet automatisk af Kommuneblik.</p>`}`;
+    if (fig && typeof fig === 'object' && $('#opfiglin')) linje($('#opfiglin'), { aar: fig.m.aar, serier: fig.serier, m: fig.m });
+    requestAnimationFrame(() => {
+      const n = $('#notat'); if (!n) return;
+      // A4 med 14 og 16 mm margen giver et skriveområde på 178 x 269 mm; udskriften bruger 12,5 px mod 14,5 px på skærmen
+      const cs = getComputedStyle(n), px = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), py = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const sider = (n.scrollHeight - py) / ((n.clientWidth - px) * 269 / 178) * OP_PRINTFAKTOR;
+      $('#opstatus').textContent = sider > 1.03 ? `Notatet fylder ca. ${nf(1).format(Math.max(1.1, sider))} sider. Fravælg nogle punkter, hvis det skal kunne være på én side.` : 'Notatet kan være på én side.';
+    });
+  }
+
   function om() {
     setView('om');
     main.innerHTML = `<section class="band"><div class="wrap">
@@ -1048,7 +1271,7 @@
       ${Object.entries(D.opdelinger).map(([x, o]) => `<tr><td>${esc(o.navn)}${ib(x)}</td><td>${esc(o.kategori)}</td><td class="num">${o.aar[0]}–${o.aar[o.aar.length - 1]}</td><td>${esc(o.kilde)}</td><td class="small">${esc(o.dele.join(', '))}</td></tr>`).join('')}
       </tbody></table></div>
       <h3 style="margin-top:24px">Hvad er nyt</h3>
-      <ul><li>Hent som Excel: alle figurer og kort kan hentes med tallene for hele landet, de fem regioner og alle 98 kommuner i alle år, og med figuren tegnet som et rigtigt Excel-diagram ud fra tallene i arket.</li><li>De fem regioner med tal fra de samme tabeller: egen side, profil for hver region, sammenligning og rangliste.</li><li>Opdelte figurer som stablede søjler eller linjer: befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og udgifter.</li><li>Infotegn ved alle tal og figurer, der forklarer, hvad målet dækker over.</li><li>Budgetaftaler 2027 for ${Object.keys(D.budget2027).length} kommuner med prioriteter, besparelser, finansiering og skat.</li><li>Kort over alle kommuner med valgfrit mål og zoom på hovedstaden.</li><li>Erhverv: hvor borgerne arbejder, fordelt på 10 brancher.</li><li>Kommunale nøgletal: udgifter pr. ældre, pr. elev, pr. 0-10-årig, gæld og service.</li><li>Nye emner fra Danmarks Statistik: befolkningsfremskrivning til 2050, arealdække, pendling, offentligt forsørgede, arbejdspladser, nye firmaer, lavindkomst og ulighed, klassestørrelse, anbragte børn, ældrepleje, anmeldte forbrydelser, boliger, biler og elbiler, idræt, folkekirken og kommunalvalg.</li><li>Sammenligning af op til tre kommuner og ranglister for alle mål.</li></ul>
+      <ul><li>One pager: et udkast til et notat på én side om en kommune. Vælg standardinformationer, opmærksomhedspunkter (hvor kommunen skiller sig mest ud) og punkter fra budgetaftalen, tilføj et kort eller en figur, og udskriv eller kopiér teksten.</li><li>Hent som Excel: alle figurer og kort kan hentes med tallene for hele landet, de fem regioner og alle 98 kommuner i alle år, og med figuren tegnet som et rigtigt Excel-diagram ud fra tallene i arket.</li><li>De fem regioner med tal fra de samme tabeller: egen side, profil for hver region, sammenligning og rangliste.</li><li>Opdelte figurer som stablede søjler eller linjer: befolkningstilvækstens dele, alder, tilknytning til arbejdsmarkedet, offentligt forsørgede efter ydelse, brancher, uddannelse og udgifter.</li><li>Infotegn ved alle tal og figurer, der forklarer, hvad målet dækker over.</li><li>Budgetaftaler 2027 for ${Object.keys(D.budget2027).length} kommuner med prioriteter, besparelser, finansiering og skat.</li><li>Kort over alle kommuner med valgfrit mål og zoom på hovedstaden.</li><li>Erhverv: hvor borgerne arbejder, fordelt på 10 brancher.</li><li>Kommunale nøgletal: udgifter pr. ældre, pr. elev, pr. 0-10-årig, gæld og service.</li><li>Nye emner fra Danmarks Statistik: befolkningsfremskrivning til 2050, arealdække, pendling, offentligt forsørgede, arbejdspladser, nye firmaer, lavindkomst og ulighed, klassestørrelse, anbragte børn, ældrepleje, anmeldte forbrydelser, boliger, biler og elbiler, idræt, folkekirken og kommunalvalg.</li><li>Sammenligning af op til tre kommuner og ranglister for alle mål.</li></ul>
     </div></section>`;
   }
 
@@ -1061,6 +1284,7 @@
     if (h === 'sammenlign') return sammenlign();
     if (h === 'rangliste') return rangliste();
     if (h === 'budget') return budget();
+    if (h === 'onepager') return onepager();
     if (h === 'om') return om();
     return overblik();
   }
@@ -1091,6 +1315,7 @@
       if (reg) { state.region = v; store.set('region', v); } else { state.kode = v; store.set('kode', v); }
       if (state.view === 'rangliste') { state.rangNiveau = reg ? 'regioner' : 'kommuner'; store.set('rangNiveau', state.rangNiveau); rangliste(); }
       else if (state.view === 'sammenlign') { state.sml[0] = v; store.set('sml', state.sml); sammenlign(); }
+      else if (state.view === 'onepager') { state.opKode = v; onepager(); }
       else location.hash = (reg ? 'region-' : 'kommune-') + v;
     });
     const antalB = Object.keys(D.budget2027).length;

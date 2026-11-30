@@ -54,6 +54,8 @@ Workflowet bygger `data.json` igen efter hver DST-opdatering.
 
 Prøv siden lokalt med `python -m http.server -d site` og åbn http://localhost:8000.
 
+**One pager:** Fanen bygger et notat på én side i browseren (`onepager()` i `app.js`). Opmærksomhedspunkterne er de ti mål, hvor kommunen ligger længst fra det valgte grundlag (mediankommunen, hele landet eller regionen), målt som forskel i placering blandt de 98 kommuner. Udskrift bruger A4 med egne regler under `@media print` i `style.css`.
+
 **GitHub Pages:** Workflowet `hjemmeside.yml` lægger `site/` ud på https://christofferbjoern.github.io/kommunedata/, når noget i `site/` ændres, og efter hver dataopdatering. Det kræver én gang, at *Settings > Pages > Source* står på *GitHub Actions*.
 
 **Netlify:** Opret et nyt site fra dette repo. `netlify.toml` sætter publiceringsmappen til `site`, så der skal ikke angives byggekommando.
