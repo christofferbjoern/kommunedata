@@ -439,7 +439,7 @@
   {
    "id": "BRANCHEDB25",
    "text": "branche (DB25 10-gruppering)",
-   "elimination": false,
+   "elimination": true,
    "time": false,
    "values": [
     {
