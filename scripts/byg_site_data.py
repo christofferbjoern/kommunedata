@@ -898,7 +898,7 @@ for navn, a in analyse.items():
     kd = kilder.get(navn, {})
     links = [u.strip() for f in ("aftale", "regneark", "klima", "side") for u in (kd.get(f) or "").split("|") if u.strip()]
     budget[k] = {**{x: a.get(x) for x in ("budgetaar", "partier", "prioriteter", "besparelser", "finansiering",
-                                          "skat", "klima", "resume", "kvalitet")},
+                                          "skat", "klima", "resume", "kvalitet", "aftaleDato")},
                  "links": list(dict.fromkeys(links))[:6]}
 
 ud = {

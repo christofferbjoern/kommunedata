@@ -1266,6 +1266,8 @@
     tegnNotat(kode);
   }
 
+  const OP_MDR = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+  const opDatoLang = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d}. ${OP_MDR[m - 1]} ${y}`; };
   function opFigurValg(op, kode) {
     // Kun pointer, der står i notatet (afsnit 2, 3 og 4), kan blive til figurer, så hver figur altid hører til en pointe i teksten.
     // Et mål hører til det første afsnit, det står i; dér kommer "jf. figur".
@@ -1350,7 +1352,8 @@
     let bud = '';
     if (b && budP.length) {
       const partier = op.bud.has('partier') && (b.partier || []).length ? ` mellem ${opListe(b.partier)}` : '';
-      const s = [`${esc(fuldt)}s byråd har indgået et budgetforlig for ${esc(b.budgetaar || '2027')}${esc(partier)}.`];
+      const dato = b.aftaleDato ? `den ${opDatoLang(b.aftaleDato)} ` : '';
+      const s = [`${esc(fuldt)}s byråd har ${dato}indgået et budgetforlig for ${esc(b.budgetaar || '2027')}${esc(partier)}.`];
       if (op.bud.has('resume') && b.resume) s.push(esc(b.resume));
       const pr = hent('Prioriteter'), be = hent('Besparelser'), fi = hent('Finansiering');
       if (pr.length) s.push(`Budgettet indebærer prioriteringer af ${esc(opListe(pr))}.`);
