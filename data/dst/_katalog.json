@@ -9478,128 +9478,6 @@
 ]
 },
 {
-"id": "SBLON1",
-"text": "Standardberegnet lønindeks",
-"unit": "-",
-"updated": "2026-08-28T08:00:00",
-"firstPeriod": "2016K1",
-"latestPeriod": "2026K2",
-"active": true,
-"variables": [
-"branche (DB07)",
-"sektor",
-"enhed",
-"tid"
-]
-},
-{
-"id": "ILON12",
-"text": "Implicit lønindeks for virksomheder og organisationer",
-"unit": "Indeks",
-"updated": "2026-02-27T08:00:00",
-"firstPeriod": "2005K1",
-"latestPeriod": "2025K4",
-"active": true,
-"variables": [
-"branche",
-"sæsonkorrigering",
-"tid"
-]
-},
-{
-"id": "ILON15",
-"text": "Årlig ændring i timefortjenesten for virksomheder og organisationer",
-"unit": "Pct.",
-"updated": "2026-02-27T08:00:00",
-"firstPeriod": "2005K1",
-"latestPeriod": "2025K4",
-"active": true,
-"variables": [
-"branche",
-"tid"
-]
-},
-{
-"id": "ILON22",
-"text": "Implicit lønindeks for den statslige sektor",
-"unit": "Indeks",
-"updated": "2026-02-27T08:00:00",
-"firstPeriod": "2005K1",
-"latestPeriod": "2025K4",
-"active": true,
-"variables": [
-"branche (DB07)",
-"tid"
-]
-},
-{
-"id": "ILON25",
-"text": "Årlig procentvis ændring i timefortjenesten for statsansatte",
-"unit": "Pct.",
-"updated": "2026-02-27T08:00:00",
-"firstPeriod": "2005K1",
-"latestPeriod": "2025K4",
-"active": true,
-"variables": [
-"branche (DB07)",
-"tid"
-]
-},
-{
-"id": "ILON32",
-"text": "Implicit lønindeks for kommuner og regioner",
-"unit": "Indeks",
-"updated": "2026-02-27T08:00:00",
-"firstPeriod": "2005K1",
-"latestPeriod": "2025K4",
-"active": true,
-"variables": [
-"branche (DB07)",
-"tid"
-]
-},
-{
-"id": "ILON35",
-"text": "Årlig procentvis ændring i timefortjenesten for ansatte i kommuner og regioner",
-"unit": "Pct.",
-"updated": "2026-02-27T08:00:00",
-"firstPeriod": "2005K1",
-"latestPeriod": "2025K4",
-"active": true,
-"variables": [
-"branche (DB07)",
-"tid"
-]
-},
-{
-"id": "ILON42",
-"text": "Implicit lønindeks og ændring i timefortjenesten for kommuner",
-"unit": "-",
-"updated": "2026-02-27T08:00:00",
-"firstPeriod": "2007K1",
-"latestPeriod": "2025K4",
-"active": true,
-"variables": [
-"enhed",
-"branche (DB07)",
-"tid"
-]
-},
-{
-"id": "ILON52",
-"text": "Implicit lønindeks og ændring i timefortjenesten for regioner",
-"unit": "-",
-"updated": "2026-02-27T08:00:00",
-"firstPeriod": "2007K1",
-"latestPeriod": "2025K4",
-"active": true,
-"variables": [
-"enhed",
-"branche (DB07)",
-"tid"
-]
-},
-{
 "id": "LIGELI1",
 "text": "Ligestillingsindikator for løngab",
 "unit": "Pct.",
@@ -14426,9 +14304,9 @@
 "id": "DNVALD",
 "text": "Valutakurser",
 "unit": "-",
-"updated": "2026-11-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "1977M01D03",
-"latestPeriod": "2026M11D27",
+"latestPeriod": "2026M11D30",
 "active": true,
 "variables": [
 "valuta",
@@ -14440,9 +14318,9 @@
 "id": "DNVALM",
 "text": "Valutakurser",
 "unit": "-",
-"updated": "2026-11-02T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "1970M01",
-"latestPeriod": "2026M10",
+"latestPeriod": "2026M11",
 "active": true,
 "variables": [
 "valuta",
@@ -14455,7 +14333,7 @@
 "id": "DNVALQ",
 "text": "Valutakurser",
 "unit": "Indeks",
-"updated": "2026-11-02T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "1970K1",
 "latestPeriod": "2026K3",
 "active": true,
@@ -14470,7 +14348,7 @@
 "id": "DNVALA",
 "text": "Valutakurser",
 "unit": "-",
-"updated": "2026-11-02T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "1970",
 "latestPeriod": "2025",
 "active": true,
@@ -14485,9 +14363,9 @@
 "id": "DNINDEX",
 "text": "Reference rente compounded index - dagsobservationer",
 "unit": "Indeks",
-"updated": "2026-11-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2022M04D01",
-"latestPeriod": "2026M11D27",
+"latestPeriod": "2026M11D30",
 "active": true,
 "variables": [
 "instrument",
@@ -14499,9 +14377,9 @@
 "id": "DNRENTD",
 "text": "Rentesatser og aktieindeks (dagsobservationer)",
 "unit": "-",
-"updated": "2026-11-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "1983M05D10",
-"latestPeriod": "2026M11D27",
+"latestPeriod": "2026M11D30",
 "active": true,
 "variables": [
 "instrument",
@@ -14514,9 +14392,9 @@
 "id": "DNRENTM",
 "text": "Rentesatser og aktieindeks (månedsobservationer)",
 "unit": "-",
-"updated": "2026-11-02T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "1985M10",
-"latestPeriod": "2026M10",
+"latestPeriod": "2026M11",
 "active": true,
 "variables": [
 "instrument",
@@ -23536,20 +23414,6 @@
 ]
 },
 {
-"id": "SKOV11",
-"text": "Skovarealet",
-"unit": "ha",
-"updated": "2024-12-13T08:00:00",
-"firstPeriod": "1990",
-"latestPeriod": "2023",
-"active": true,
-"variables": [
-"område",
-"bevoksning",
-"tid"
-]
-},
-{
 "id": "SKOV55A",
 "text": "Hugsten i skove og plantager i Danmark",
 "unit": "1.000 m3",
@@ -25433,9 +25297,9 @@
 "id": "DNPRND",
 "text": "Specifikation til Nationalbankens balance",
 "unit": "Mia. kr.",
-"updated": "2026-11-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2005M01D03",
-"latestPeriod": "2026M11D26",
+"latestPeriod": "2026M11D27",
 "active": true,
 "variables": [
 "balance",
@@ -25618,9 +25482,9 @@
 "id": "DNFPBAL",
 "text": "Forsikrings- og pensionssektorens balance",
 "unit": "Mia. kr.",
-"updated": "2026-09-01T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2015K1",
-"latestPeriod": "2026K2",
+"latestPeriod": "2026K3",
 "active": true,
 "variables": [
 "virksomhedstype",
@@ -25633,9 +25497,9 @@
 "id": "DNFPHEN",
 "text": "Forsikrings- og pensionssektorens hensættelser",
 "unit": "Mia. kr.",
-"updated": "2026-09-01T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2015K1",
-"latestPeriod": "2026K2",
+"latestPeriod": "2026K3",
 "active": true,
 "variables": [
 "virksomhedstype",
@@ -25648,9 +25512,9 @@
 "id": "DNFPAFKL",
 "text": "Forsikrings- og pensionssektorens afkast af investeringer,",
 "unit": "Mia. kr.",
-"updated": "2026-10-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2015M01",
-"latestPeriod": "2026M09",
+"latestPeriod": "2026M10",
 "active": true,
 "variables": [
 "virksomhedstype",
@@ -25665,9 +25529,9 @@
 "id": "DNFPAFKV",
 "text": "Forsikrings- og pensionssektorens afkast af investeringer",
 "unit": "Mia. kr.",
-"updated": "2026-10-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2015M01",
-"latestPeriod": "2026M09",
+"latestPeriod": "2026M10",
 "active": true,
 "variables": [
 "virksomhedstype",
@@ -25682,9 +25546,9 @@
 "id": "DNFPINVL",
 "text": "Forsikrings- og pensionssektorens investeringer",
 "unit": "Mia. kr.",
-"updated": "2026-10-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2015M01",
-"latestPeriod": "2026M09",
+"latestPeriod": "2026M10",
 "active": true,
 "variables": [
 "virksomhedstype",
@@ -25699,9 +25563,9 @@
 "id": "DNFPINVV",
 "text": "Forsikrings- og pensionssektorens investeringer",
 "unit": "Mia. kr.",
-"updated": "2026-10-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2015M01",
-"latestPeriod": "2026M09",
+"latestPeriod": "2026M10",
 "active": true,
 "variables": [
 "virksomhedstype",
@@ -25716,9 +25580,9 @@
 "id": "DNFPVALE",
 "text": "Forsikrings- og pensionssektorens valutaeksponering og -afdækning",
 "unit": "Mia. kr.",
-"updated": "2026-10-30T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2015M01",
-"latestPeriod": "2026M09",
+"latestPeriod": "2026M10",
 "active": true,
 "variables": [
 "værdier",
@@ -32281,9 +32145,9 @@
 "id": "KV2HOVED",
 "text": "Forbrug af kulturaktiviteter",
 "unit": "Pct.",
-"updated": "2026-09-01T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2024K1",
-"latestPeriod": "2026K2",
+"latestPeriod": "2026K3",
 "active": true,
 "variables": [
 "kulturaktivitet",
@@ -32311,9 +32175,9 @@
 "id": "KV2UDD",
 "text": "Forbrug af kulturaktiviteter",
 "unit": "Pct.",
-"updated": "2026-09-01T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2024K1",
-"latestPeriod": "2026K2",
+"latestPeriod": "2026K3",
 "active": true,
 "variables": [
 "kulturaktivitet",
@@ -32341,9 +32205,9 @@
 "id": "KV2URB",
 "text": "Forbrug af kulturaktiviteter",
 "unit": "Pct.",
-"updated": "2026-09-01T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2024K1",
-"latestPeriod": "2026K2",
+"latestPeriod": "2026K3",
 "active": true,
 "variables": [
 "kulturaktivitet",
@@ -32371,9 +32235,9 @@
 "id": "KV2HYP1",
 "text": "Forbrug af medier, sociale medier, musik, litteratur, digitale spil, og sport og motion",
 "unit": "Pct.",
-"updated": "2026-09-01T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2024K1",
-"latestPeriod": "2026K2",
+"latestPeriod": "2026K3",
 "active": true,
 "variables": [
 "kulturaktivitet",
@@ -32403,9 +32267,9 @@
 "id": "KV2HYP2",
 "text": "Forbrug af biograf, udøvende kunstarter, udstilling, bibliotek, sportsbegivenheder og kulturarv",
 "unit": "Pct.",
-"updated": "2026-09-01T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2024K1",
-"latestPeriod": "2026K2",
+"latestPeriod": "2026K3",
 "active": true,
 "variables": [
 "kulturaktivitet",
@@ -33508,7 +33372,7 @@
 "id": "ENERGI2",
 "text": "Priser på elektricitet for erhvervskunder",
 "unit": "Kr. pr. enhed",
-"updated": "2026-10-05T08:00:00",
+"updated": "2026-12-01T08:00:00",
 "firstPeriod": "2015H1",
 "latestPeriod": "2026H1",
 "active": true,
