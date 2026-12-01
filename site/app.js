@@ -428,6 +428,9 @@
   const DL_IKON = '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const dlKnap = (spec, navn) => `<button type="button" class="ib dlb" data-dl="${esc(spec)}" aria-label="Hent ${esc(navn)} som Excel-ark" title="Hent tallene og figuren som Excel-ark">${DL_IKON}</button>`;
   const dlTxt = (spec, navn) => `<button type="button" class="ib-txt" data-dl="${esc(spec)}" aria-label="Hent ${esc(navn)} som Excel-ark"><span class="ib dlb" aria-hidden="true">${DL_IKON}</span><span class="t">Hent som Excel</span></button>`;
+  const aftaleLink = (b, navn) => b.aftaleFil
+    ? `<a class="ib-txt bdl" href="${esc(b.aftaleFil)}" target="_blank" rel="noopener" download aria-label="Hent budgetaftalen for ${esc(navn)} som PDF"><span class="ib dlb" aria-hidden="true">${DL_IKON}</span><span class="t">Hent aftalen</span></a>`
+    : b.aftaleSide ? `<a class="ib-txt bdl" href="${esc(b.aftaleSide)}" target="_blank" rel="noopener" aria-label="Se budgetaftalen for ${esc(navn)} på kommunens side"><span class="t">Se aftalen ↗</span></a>` : '';
   const talStil = dec => dec === 0 ? 2 : dec === 1 ? 3 : 4;
   const hovedRk = xs => xs.map(v => ({ v, s: 8 }));  // fed og ombrudt
   const celle = (v, dec) => v == null || !isFinite(v) ? null : { v, s: talStil(dec) };
@@ -1040,8 +1043,8 @@
     const tegn = () => {
       const q = state.budgetQ.trim().toLowerCase();
       const vis = alle.filter(x => (state.budgetF === 'alle' || x.t === state.budgetF || (state.budgetF === 'klima' && x.b.klima && !/^ikke nævnt/i.test(x.b.klima))) &&
-        (!q || (K[x.k].navn + ' ' + JSON.stringify(x.b)).toLowerCase().includes(q))).sort((a, b) => K[a.k].navn.localeCompare(K[b.k].navn, 'da'));
-      $('#bcards').innerHTML = vis.length ? vis.map(({ k, b, t }) => `<div class="card"><h3><a href="#kommune-${k}">${esc(K[k].navn)}</a></h3>
+        (!q || (K[x.k].navn + ' ' + JSON.stringify({ ...x.b, links: 0, aftaleFil: 0, aftaleSide: 0 })).toLowerCase().includes(q))).sort((a, b) => K[a.k].navn.localeCompare(K[b.k].navn, 'da'));
+      $('#bcards').innerHTML = vis.length ? vis.map(({ k, b, t }) => `<div class="card"><div class="bhoved"><h3><a href="#kommune-${k}">${esc(K[k].navn)}</a></h3>${aftaleLink(b, K[k].navn)}</div>
         <p><span class="tag red">Skat: ${esc(t)}</span>${(b.partier || []).slice(0, 4).map(p => `<span class="tag">${esc(p)}</span>`).join('')}</p>
         <p class="small">${esc(b.resume)}</p><h4 class="small" style="margin:6px 0 0">Prioriteter</h4>${listeHTML(b.prioriteter, 3)}
         <h4 class="small" style="margin:6px 0 0">Besparelser</h4>${listeHTML(b.besparelser, 2)}<p class="small muted">${esc(b.kvalitet || '')}</p></div>`).join('')

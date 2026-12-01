@@ -402,3 +402,7 @@ td.nw { white-space: nowrap; }
 .opred p { margin: 0; }
 @media print { .notat .afs[contenteditable] { outline: none !important; box-shadow: none !important; } }
 .notat .fkilde.fanm { margin-bottom: 0; } .notat .kortfig .fanm { grid-column: 1 / -1; }
+
+.bhoved { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bhoved h3 { margin: 0; }
+.bdl { min-height: 36px; font-size: 13px; white-space: nowrap; }

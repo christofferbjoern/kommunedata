@@ -12,6 +12,7 @@ import csv
 import datetime as dt
 import gzip
 import json
+import urllib.parse
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -889,6 +890,24 @@ kilder = json.loads((ROD / "data/budgetaftaler/2027/kilder.json").read_text(enco
 navn2kode = {k["navn"]: k["kode"] for k in kommuner}
 for kort, lang in (("Nordfyn", "Nordfyns"), ("Vesthimmerland", "Vesthimmerlands")):
     navn2kode.setdefault(kort, navn2kode.get(lang, ""))
+FILER = ROD / "data/budgetaftaler/2027/filer"
+RAW = "https://raw.githubusercontent.com/christofferbjoern/kommunedata/main/data/budgetaftaler/2027/filer/"
+
+
+def aftale_link(navn, kd):
+    """Link til selve aftaleteksten: arkivets PDF, ellers kommunens egen side."""
+    d = FILER / navn
+    pdf = sorted((f.name for f in d.glob("aftale_*.pdf")) if d.is_dir() else [],
+                 key=lambda f: (0 if ("underskr" in f.lower() or "endelig" in f.lower()) else 1, f))
+    if pdf:
+        return {"aftaleFil": RAW + urllib.parse.quote(f"{navn}/{pdf[0]}")}
+    for felt in ("side", "aftale"):
+        u = (kd.get(felt) or "").split("|")[0].strip()
+        if u.startswith("http") and "github.com" not in u:
+            return {"aftaleSide": u}
+    return {}
+
+
 budget = {}
 for navn, a in analyse.items():
     k = navn2kode.get(navn)
@@ -899,7 +918,7 @@ for navn, a in analyse.items():
     links = [u.strip() for f in ("aftale", "regneark", "klima", "side") for u in (kd.get(f) or "").split("|") if u.strip()]
     budget[k] = {**{x: a.get(x) for x in ("budgetaar", "partier", "prioriteter", "besparelser", "finansiering",
                                           "skat", "klima", "resume", "kvalitet", "aftaleDato")},
-                 "links": list(dict.fromkeys(links))[:6]}
+                 "links": list(dict.fromkeys(links))[:6], **aftale_link(navn, kd)}
 
 ud = {
     "genereret": dt.date.today().isoformat(),
