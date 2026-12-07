@@ -4,7 +4,7 @@
  "description": "Personbeskatningen efter område, beskatningsprocent og tid",
  "unit": "-",
  "suppressedDataValue": "0",
- "updated": "2025-12-02T08:00:00",
+ "updated": "2026-12-02T08:00:00",
  "active": true,
  "contacts": [
   {
@@ -18,7 +18,7 @@
   "url": "https://www.dst.dk/statistikdokumentation/b9d9c159-3561-47cd-8ba5-be51893b33ea"
  },
  "footnote": {
-  "text": "*Fra 1. januar 2027 erstattes Region Hovedstaden og Region Sjælland af Region Østdanmark (086). De hidtidige regioners historiske data er bevaret i tabellen*.",
+  "text": "Fra 1. januar 2027 erstattes Region Hovedstaden og Region Sjælland af Region Østdanmark (086). De hidtidige regioners historiske data er bevaret i tabellen. Værdien 0 forekommer for Region Østdanmark i tidligere perioder og for Region Hovedstaden samt Region Sjælland i efterfølgende perioder, hvor der ikke offentliggøres data. Disse nuller skal ikke fortolkes som faktiske nulværdier.",
   "mandatory": false
  },
  "variables": [
@@ -556,6 +556,10 @@
     {
      "id": "2026",
      "text": "2026"
+    },
+    {
+     "id": "2027",
+     "text": "2027"
     }
    ]
   }
